@@ -1,0 +1,430 @@
+{
+  "patient_profile": {
+    "verbatim_name": "SOTO-RODRIGUEZ, BEATRICE L.",
+    "normalized_name": "Beatrice L. Soto-Rodriguez",
+    "date_of_birth": "1963-08-09",
+    "verbatim_dob": "08/09/1963",
+    "gender": "Female",
+    "identifiers": [
+      {
+        "type": "Member_ID",
+        "value": "COMM-5520914-X"
+      },
+      {
+        "type": "MRN",
+        "value": "MRN-3382910"
+      },
+      {
+        "type": "Account_Number",
+        "value": "ACT-990142"
+      }
+    ],
+    "coverage_plan": "Pacific Choice Premier PPO (Commercial Exchange QRS Plan)"
+  },
+  "document_metadata": {
+    "source_file": "chart_3_beatrice_soto.txt",
+    "document_type": "Comprehensive Well-Woman Preventive Record",
+    "dates_of_service_found": [
+      "2026-04-12",
+      "2026-04-02",
+      "2026-04-05",
+      "2026-03-20",
+      "2025-10-14",
+      "2020-05-20"
+    ],
+    "facility_name": "Bayshore Women's Health & Preventive Clinic",
+    "primary_provider": {
+      "name": "Camille Dubois, MD",
+      "role": "Primary Care Physician",
+      "npi": "1679023481",
+      "specialty": "Family Medicine"
+    },
+    "total_pages": 4
+  },
+  "clinical_encounters": [
+    {
+      "encounter_id": "ENC-2026-0412",
+      "date_of_service": "2026-04-12",
+      "encounter_type": "Annual_Wellness_Visit",
+      "attending_provider": "Camille Dubois, MD",
+      "chief_complaint_or_reason": "Routine annual well-woman preventive examination",
+      "diagnoses": [
+        {
+          "icd10_code": "R73.03",
+          "description": "Pre-diabetes",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "E66.01",
+          "description": "Morbid (severe) obesity due to excess calories",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "Z80.0",
+          "description": "Family history of malignant neoplasm of digestive organs",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "F41.1",
+          "description": "Generalized anxiety disorder",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "Z01.419",
+          "description": "Encounter for gynecological examination without abnormal findings",
+          "clinical_status": "Active"
+        }
+      ],
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - ANNUAL PREVENTIVE HEALTH CLINICAL NOTE",
+        "verbatim_text": "62-year-old female presents for routine annual well-woman preventive examination.",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  ],
+  "vital_signs": [
+    {
+      "measurement_name": "Blood_Pressure",
+      "verbatim_name": "Blood Pressure (Sitting)",
+      "date_of_service": "2026-04-12",
+      "systolic_value": 118.0,
+      "diastolic_value": 74.0,
+      "unit": "mmHg",
+      "patient_position": "Sitting",
+      "is_hedis_controlling_bp_eligible": true,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - VITAL SIGNS FLOWSHEET",
+        "verbatim_text": "Blood Pressure (Sitting) 118/74         mmHg         < 120/80       OPTIMAL CONTROL",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "measurement_name": "Body_Mass_Index",
+      "verbatim_name": "Body Mass Index (BMI)",
+      "date_of_service": "2026-04-12",
+      "numeric_value": 32.1,
+      "unit": "kg/m2",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - VITAL SIGNS FLOWSHEET",
+        "verbatim_text": "Body Mass Index (BMI)   32.1           kg/m2        18.5 - 24.9    Obesity Class I",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  ],
+  "laboratory_results": [
+    {
+      "analyte_name": "HbA1c",
+      "verbatim_name": "A1C-wb (Hemoglobin A1c)",
+      "loinc_code": "4548-4",
+      "date_of_service": "2026-04-12",
+      "result_value": 5.9,
+      "raw_result_string": "5.9",
+      "unit": "%",
+      "reference_range": "4.8 - 5.6",
+      "abnormal_flag": "High",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 3 OF 4] - LABORATORY CHEMISTRY",
+        "verbatim_text": "Hemoglobin A1c         A1C-wb (Hemoglobin A1c) 5.9     %            4.8 - 5.6    H     4548-4",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "analyte_name": "LDL_Cholesterol",
+      "verbatim_name": "LDL-C (CALCULATED)",
+      "loinc_code": "13457-7",
+      "date_of_service": "2026-04-12",
+      "result_value": 118.0,
+      "raw_result_string": "118",
+      "unit": "mg/dL",
+      "reference_range": "< 100",
+      "abnormal_flag": "High",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 3 OF 4] - LABORATORY CHEMISTRY",
+        "verbatim_text": "LDL Cholesterol        LDL-C (CALCULATED)      118     mg/dL        < 100        H     13457-7",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  ],
+  "diagnostic_screenings": [
+    {
+      "screening_type": "Colorectal_Cancer_Colonoscopy",
+      "hedis_measure_id": "COL",
+      "date_of_service": "2026-04-02",
+      "performing_provider": "Arthur Vance, MD",
+      "provider_specialty": "Gastroenterology",
+      "result_summary": "Tubular Adenomas (x2) with low-grade dysplasia completely resected",
+      "findings_detail": "Ascending colon 6mm polyp and transverse colon 4mm polyp removed via cold snare. Clean margins.",
+      "surveillance_interval_recommended": "5 years",
+      "satisfies_hedis_lookback": true,
+      "lookback_period_years": 10.0,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 2 OF 4] - SURGICAL PATHOLOGY REPORT",
+        "verbatim_text": "Diagnosis: Tubular Adenomas (x2) with low-grade dysplasia.",
+        "date_of_service": "2026-04-05"
+      }
+    },
+    {
+      "screening_type": "Cervical_Cancer_Cytology",
+      "hedis_measure_id": "CCS",
+      "date_of_service": "2026-04-12",
+      "performing_provider": "Camille Dubois, MD",
+      "provider_specialty": "Family Medicine",
+      "result_summary": "Negative for intraepithelial lesion or malignancy + hrHPV Undetected",
+      "findings_detail": "ThinPrep Pap cytology negative. High-risk HPV mRNA panel negative for all 14 hrHPV genotypes.",
+      "surveillance_interval_recommended": "5 years",
+      "satisfies_hedis_lookback": true,
+      "lookback_period_years": 5.0,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 2 OF 4] - CERVICAL CANCER SCREENING",
+        "verbatim_text": "Cytology Result: NEGATIVE FOR INTRAEPITHELIAL LESION OR MALIGNANCY (NILM).",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "screening_type": "Breast_Cancer_Mammography_Bilateral",
+      "hedis_measure_id": "BCS",
+      "date_of_service": "2026-03-20",
+      "performing_provider": "Marcus Brody, MD",
+      "provider_specialty": "Diagnostic Radiology",
+      "result_summary": "BI-RADS CATEGORY 1: NEGATIVE BILATERAL MAMMOGRAM",
+      "findings_detail": "Bilateral 3D digital breast tomosynthesis. Scattered fibroglandular densities without suspicious masses.",
+      "surveillance_interval_recommended": "12 months",
+      "satisfies_hedis_lookback": true,
+      "lookback_period_years": 2.25,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 3 OF 4] - BREAST IMAGING",
+        "verbatim_text": "IMPRESSION: BI-RADS CATEGORY 1: NEGATIVE BILATERAL MAMMOGRAM.",
+        "date_of_service": "2026-03-20"
+      }
+    }
+  ],
+  "medications_and_reconciliation": {
+    "active_medications": [],
+    "post_discharge_medication_reconciliation": {
+      "performed": false,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - ANNUAL PREVENTIVE HEALTH CLINICAL NOTE",
+        "verbatim_text": "Reports adherence to lifestyle modification and walking program.",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    "statin_therapy_assessment": {
+      "statin_prescribed": false,
+      "intensity_level": "None",
+      "indication": "None",
+      "hedis_spc_supd_compliant": true,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - ANNUAL PREVENTIVE HEALTH CLINICAL NOTE",
+        "verbatim_text": "Past medical history includes pre-diabetes (impaired fasting glucose), Class I obesity (BMI 32.1), and Generalized Anxiety Disorder (GAD).",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  },
+  "assessments_and_care_planning": {
+    "advance_care_planning": {
+      "documented": false,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - ANNUAL PREVENTIVE HEALTH CLINICAL NOTE",
+        "verbatim_text": "62-year-old female presents for routine annual well-woman preventive examination.",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    "functional_status_assessment": {
+      "documented": false,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - ANNUAL PREVENTIVE HEALTH CLINICAL NOTE",
+        "verbatim_text": "Reports adherence to lifestyle modification and walking program.",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    "pain_assessment": {
+      "documented": true,
+      "date_of_service": "2026-04-12",
+      "scale_used": "0-10 Numeric Rating Scale",
+      "pain_score": "0/10",
+      "cpt_category_ii_code": "1126F",
+      "hedis_coa_pa_compliant": true,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 1 OF 4] - VITAL SIGNS FLOWSHEET",
+        "verbatim_text": "Pain Rating Score       0 / 10         Numeric      0 - 10         No Pain (1126F)",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    "depression_screening": {
+      "screened": true,
+      "tool_name": "PHQ-9",
+      "score": 2.0,
+      "score_interpretation": "Negative",
+      "follow_up_plan_documented": true,
+      "hedis_dsf_compliant": true,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - BEHAVIORAL HEALTH",
+        "verbatim_text": "PHQ-9 Depression Screen: Score 2 / 27 (Negative / Minimal). CPT II: 3725F.",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    "social_determinants_of_health": {
+      "screened": true,
+      "domains_evaluated": [
+        "Food_Insecurity",
+        "Housing_Instability",
+        "Transportation_Insecurity"
+      ],
+      "unmet_needs_identified": [
+        "Transportation Barrier"
+      ],
+      "interventions_referred": [
+        "Social worker referral for County Senior Ride Transit Voucher Program (ICD-10 Z59.82)"
+      ],
+      "hedis_sns_e_compliant": true,
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - SOCIAL DETERMINANTS OF HEALTH",
+        "verbatim_text": "Intervention Documented: Social worker referral placed for County Senior Ride Transit Voucher Program (ICD-10 Z59.82).",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  },
+  "hedis_quality_measures": [
+    {
+      "measure_id": "COL",
+      "measure_name": "Colorectal Cancer Screening",
+      "measure_domain": "Preventive_Screening",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Colonoscopy within 10 years",
+      "actual_extracted_value": "Colonoscopy with polypectomy (04/02/2026)",
+      "clinical_finding_summary": "Screening/surveillance colonoscopy completed on 04/02/2026; 2 adenomas removed.",
+      "standard_code_mapped": "CPT 45378 / 45385",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "COL         Colorectal Cancer Screening           CLOSED_MET   Colonoscopy on 04/02/2026 [45378]",
+        "date_of_service": "2026-04-02"
+      }
+    },
+    {
+      "measure_id": "BCS",
+      "measure_name": "Breast Cancer Screening",
+      "measure_domain": "Preventive_Screening",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Bilateral screening mammography within 27 months",
+      "actual_extracted_value": "BI-RADS 1 Negative (03/20/2026)",
+      "clinical_finding_summary": "3D Screening Mammography completed on 03/20/2026.",
+      "standard_code_mapped": "CPT 77067",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "BCS         Breast Cancer Screening               CLOSED_MET   Bilateral Mammo on 03/20/2026 [77067]",
+        "date_of_service": "2026-03-20"
+      }
+    },
+    {
+      "measure_id": "CCS",
+      "measure_name": "Cervical Cancer Screening",
+      "measure_domain": "Preventive_Screening",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Pap cytology within 3 yrs or hrHPV co-test within 5 yrs",
+      "actual_extracted_value": "Pap NILM + hrHPV Undetected (04/12/2026)",
+      "clinical_finding_summary": "ThinPrep Pap and hrHPV co-testing completed on 04/12/2026.",
+      "standard_code_mapped": "CPT 88142 / 87624",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "CCS         Cervical Cancer Screening             CLOSED_MET   Pap + hrHPV Co-test on 04/12/2026",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "measure_id": "CBP",
+      "measure_name": "Controlling High Blood Pressure (<140/90 mmHg)",
+      "measure_domain": "Cardiovascular_Health",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "< 140/90 mmHg",
+      "actual_extracted_value": "118/74 mmHg",
+      "clinical_finding_summary": "Seated blood pressure 118/74 mmHg on 04/12/2026 demonstrates optimal control.",
+      "standard_code_mapped": "CPT II 3074F / 3078F",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "CBP         Controlling High Blood Pressure       CLOSED_MET   118/74 mmHg on 04/12/2026 [3074F/3078F]",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "measure_id": "DSF",
+      "measure_name": "Depression Screening and Follow-Up",
+      "measure_domain": "Behavioral_Health",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Standardized depression screening",
+      "actual_extracted_value": "PHQ-9 Score: 2 (04/12/2026)",
+      "clinical_finding_summary": "PHQ-9 depression screening negative.",
+      "standard_code_mapped": "CPT II 3725F",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "DSF         Depression Screening & Follow-Up      CLOSED_MET   PHQ-9 Score: 2 on 04/12/2026",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "measure_id": "SNS-E",
+      "measure_name": "Social Need Screening and Intervention",
+      "measure_domain": "Behavioral_Health",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Screening for food/housing/transit and documented referral",
+      "actual_extracted_value": "Transit barrier identified & voucher program referral completed",
+      "clinical_finding_summary": "Transportation barrier identified and referred to county transit assistance.",
+      "standard_code_mapped": "ICD-10 Z59.82",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "SNS-E       Social Need Screening & Intervention  CLOSED_MET   Transportation transit referral",
+        "date_of_service": "2026-04-12"
+      }
+    },
+    {
+      "measure_id": "AIS-E",
+      "measure_name": "Adult Immunization Status",
+      "measure_domain": "Preventive_Screening",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Up to date on age-recommended vaccines",
+      "actual_extracted_value": "Flu, Tdap, COVID up to date; Shingrix Dose 1 administered",
+      "clinical_finding_summary": "Immunization flowsheet reviewed and updated.",
+      "standard_code_mapped": "CVX 197 / CPT 90750",
+      "provenance": {
+        "source_file": "chart_3_beatrice_soto.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS / QRS QUALITY MEASURE SUMMARY",
+        "verbatim_text": "AIS-E       Adult Immunization Status             CLOSED_MET   Flu, Tdap, COVID, Shingrix Dose 1",
+        "date_of_service": "2026-04-12"
+      }
+    }
+  ],
+  "care_gaps_summary": {
+    "total_measures_evaluated": 7,
+    "closed_gaps_count": 7,
+    "open_gaps_count": 0,
+    "excluded_count": 0,
+    "open_action_items": []
+  },
+  "extraction_metadata": {
+    "extractor_version": "2.0.0",
+    "extraction_timestamp_utc": "2026-08-15T19:22:00Z",
+    "referential_integrity_verified": true,
+    "provenance_accuracy_pct": 100.0,
+    "notes_or_warnings": []
+  }
+}

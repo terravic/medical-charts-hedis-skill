@@ -1,0 +1,979 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HEDISClinicalExtraction",
+  "description": "Schema for structured HEDIS/QRS clinical quality measure and care gap extraction from medical charts with strict provenance and referential integrity.",
+  "type": "object",
+  "required": [
+    "patient_profile",
+    "document_metadata",
+    "clinical_encounters",
+    "vital_signs",
+    "laboratory_results",
+    "diagnostic_screenings",
+    "medications_and_reconciliation",
+    "assessments_and_care_planning",
+    "hedis_quality_measures",
+    "care_gaps_summary",
+    "extraction_metadata"
+  ],
+  "properties": {
+    "patient_profile": {
+      "type": "object",
+      "description": "Verbatim patient identification to prevent cross-patient contamination.",
+      "required": [
+        "verbatim_name",
+        "date_of_birth",
+        "identifiers"
+      ],
+      "properties": {
+        "verbatim_name": {
+          "type": "string",
+          "description": "Patient full name extracted verbatim from chart header"
+        },
+        "normalized_name": {
+          "type": "string",
+          "description": "Standardized First M Last name"
+        },
+        "date_of_birth": {
+          "type": "string",
+          "description": "DOB in YYYY-MM-DD format"
+        },
+        "verbatim_dob": {
+          "type": "string",
+          "description": "DOB exactly as printed"
+        },
+        "gender": {
+          "type": "string",
+          "enum": [
+            "Female",
+            "Male",
+            "Other",
+            "Unknown"
+          ]
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Member_ID",
+                  "MRN",
+                  "Medicare_ID",
+                  "Medicaid_ID",
+                  "Account_Number",
+                  "Other"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "coverage_plan": {
+          "type": "string",
+          "description": "Plan name or type (e.g., Medicare Advantage HMO, Commercial PPO, Medicaid D-SNP)"
+        }
+      }
+    },
+    "document_metadata": {
+      "type": "object",
+      "required": [
+        "source_file",
+        "document_type",
+        "dates_of_service_found",
+        "facility_name",
+        "primary_provider"
+      ],
+      "properties": {
+        "source_file": {
+          "type": "string"
+        },
+        "document_type": {
+          "type": "string"
+        },
+        "dates_of_service_found": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          }
+        },
+        "facility_name": {
+          "type": "string"
+        },
+        "primary_provider": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "npi": {
+              "type": "string"
+            },
+            "specialty": {
+              "type": "string"
+            }
+          }
+        },
+        "total_pages": {
+          "type": "integer"
+        }
+      }
+    },
+    "clinical_encounters": {
+      "type": "array",
+      "description": "Chronological clinical encounters documented in the chart",
+      "items": {
+        "type": "object",
+        "required": [
+          "encounter_id",
+          "date_of_service",
+          "encounter_type",
+          "provenance"
+        ],
+        "properties": {
+          "encounter_id": {
+            "type": "string"
+          },
+          "date_of_service": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "encounter_type": {
+            "type": "string",
+            "enum": [
+              "Annual_Wellness_Visit",
+              "Outpatient_PCP",
+              "Outpatient_Specialist",
+              "Inpatient_Acute",
+              "Emergency_Department",
+              "Telehealth",
+              "Laboratory_Visit",
+              "Diagnostic_Procedure",
+              "Other"
+            ]
+          },
+          "attending_provider": {
+            "type": "string"
+          },
+          "chief_complaint_or_reason": {
+            "type": "string"
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "icd10_code",
+                "description"
+              ],
+              "properties": {
+                "icd10_code": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "clinical_status": {
+                  "type": "string",
+                  "enum": [
+                    "Active",
+                    "Historical",
+                    "Resolved",
+                    "Suspected"
+                  ]
+                }
+              }
+            }
+          },
+          "provenance": {
+            "$ref": "#/definitions/Provenance"
+          }
+        }
+      }
+    },
+    "vital_signs": {
+      "type": "array",
+      "description": "Vital sign measurements with blood pressure split and lowest/latest resolution",
+      "items": {
+        "type": "object",
+        "required": [
+          "measurement_name",
+          "date_of_service",
+          "provenance"
+        ],
+        "properties": {
+          "measurement_name": {
+            "type": "string",
+            "enum": [
+              "Blood_Pressure",
+              "Systolic_BP",
+              "Diastolic_BP",
+              "Heart_Rate",
+              "Body_Mass_Index",
+              "Weight",
+              "Height",
+              "Oxygen_Saturation",
+              "Pain_Score"
+            ]
+          },
+          "verbatim_name": {
+            "type": "string"
+          },
+          "date_of_service": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "systolic_value": {
+            "type": "number"
+          },
+          "diastolic_value": {
+            "type": "number"
+          },
+          "numeric_value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "patient_position": {
+            "type": "string",
+            "enum": [
+              "Sitting",
+              "Standing",
+              "Supine",
+              "Unspecified"
+            ]
+          },
+          "is_hedis_controlling_bp_eligible": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/definitions/Provenance"
+          }
+        }
+      }
+    },
+    "laboratory_results": {
+      "type": "array",
+      "description": "Structured laboratory analytes (HbA1c, eGFR, Creatinine, uACR, Lipid panel, etc.)",
+      "items": {
+        "type": "object",
+        "required": [
+          "analyte_name",
+          "verbatim_name",
+          "date_of_service",
+          "result_value",
+          "provenance"
+        ],
+        "properties": {
+          "analyte_name": {
+            "type": "string",
+            "enum": [
+              "HbA1c",
+              "eGFR",
+              "Serum_Creatinine",
+              "Urine_Albumin_Creatinine_Ratio",
+              "Urine_Microalbumin",
+              "LDL_Cholesterol",
+              "HDL_Cholesterol",
+              "Total_Cholesterol",
+              "Triglycerides",
+              "Potassium",
+              "Sodium",
+              "Glucose_Fasting",
+              "Other"
+            ]
+          },
+          "verbatim_name": {
+            "type": "string"
+          },
+          "loinc_code": {
+            "type": "string"
+          },
+          "date_of_service": {
+            "type": "string",
+            "description": "YYYY-MM-DD (specimen collection date)"
+          },
+          "result_value": {
+            "type": "number"
+          },
+          "raw_result_string": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "reference_range": {
+            "type": "string"
+          },
+          "abnormal_flag": {
+            "type": "string",
+            "enum": [
+              "Normal",
+              "High",
+              "Low",
+              "Critical_High",
+              "Critical_Low",
+              "Abnormal",
+              "None"
+            ]
+          },
+          "hedis_relevance": {
+            "type": "object",
+            "properties": {
+              "measure_id": {
+                "type": "string",
+                "enum": [
+                  "GSD",
+                  "HBD",
+                  "KED",
+                  "SPC",
+                  "SUPD",
+                  "None"
+                ]
+              },
+              "is_numerator_compliant": {
+                "type": "boolean"
+              },
+              "interpretation": {
+                "type": "string"
+              }
+            }
+          },
+          "provenance": {
+            "$ref": "#/definitions/Provenance"
+          }
+        }
+      }
+    },
+    "diagnostic_screenings": {
+      "type": "array",
+      "description": "Imaging, endoscopy, and screening reports (Mammograms, Colonoscopy, Dilated Retinal Exam, DEXA, Pap)",
+      "items": {
+        "type": "object",
+        "required": [
+          "screening_type",
+          "date_of_service",
+          "result_summary",
+          "provenance"
+        ],
+        "properties": {
+          "screening_type": {
+            "type": "string",
+            "enum": [
+              "Colorectal_Cancer_Colonoscopy",
+              "Colorectal_Cancer_FIT_DNA",
+              "Colorectal_Cancer_FOBT",
+              "Breast_Cancer_Mammography_Bilateral",
+              "Breast_Cancer_Mammography_Unilateral",
+              "Cervical_Cancer_Cytology",
+              "Cervical_Cancer_hrHPV",
+              "Diabetic_Retinal_Eye_Exam",
+              "Bone_Mineral_Density_DEXA",
+              "Other"
+            ]
+          },
+          "hedis_measure_id": {
+            "type": "string",
+            "enum": [
+              "COL",
+              "BCS",
+              "CCS",
+              "EED",
+              "OMW",
+              "Other"
+            ]
+          },
+          "date_of_service": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "performing_provider": {
+            "type": "string"
+          },
+          "provider_specialty": {
+            "type": "string"
+          },
+          "result_summary": {
+            "type": "string"
+          },
+          "findings_detail": {
+            "type": "string"
+          },
+          "surveillance_interval_recommended": {
+            "type": "string"
+          },
+          "satisfies_hedis_lookback": {
+            "type": "boolean"
+          },
+          "lookback_period_years": {
+            "type": "number"
+          },
+          "provenance": {
+            "$ref": "#/definitions/Provenance"
+          }
+        }
+      }
+    },
+    "medications_and_reconciliation": {
+      "type": "object",
+      "required": [
+        "active_medications",
+        "post_discharge_medication_reconciliation",
+        "statin_therapy_assessment"
+      ],
+      "properties": {
+        "active_medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "medication_name",
+              "dosage",
+              "frequency",
+              "provenance"
+            ],
+            "properties": {
+              "medication_name": {
+                "type": "string"
+              },
+              "rxnorm_or_drug_class": {
+                "type": "string"
+              },
+              "dosage": {
+                "type": "string"
+              },
+              "frequency": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string"
+              },
+              "indication": {
+                "type": "string"
+              },
+              "provenance": {
+                "$ref": "#/definitions/Provenance"
+              }
+            }
+          }
+        },
+        "post_discharge_medication_reconciliation": {
+          "type": "object",
+          "required": [
+            "performed",
+            "provenance"
+          ],
+          "properties": {
+            "performed": {
+              "type": "boolean"
+            },
+            "reconciliation_date": {
+              "type": "string"
+            },
+            "discharge_date": {
+              "type": "string"
+            },
+            "days_from_discharge": {
+              "type": "integer"
+            },
+            "reconciled_by": {
+              "type": "string"
+            },
+            "cpt_category_ii_code": {
+              "type": "string",
+              "enum": [
+                "1159F",
+                "None"
+              ]
+            },
+            "hedis_mrp_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        },
+        "statin_therapy_assessment": {
+          "type": "object",
+          "required": [
+            "statin_prescribed",
+            "intensity_level",
+            "indication",
+            "provenance"
+          ],
+          "properties": {
+            "statin_prescribed": {
+              "type": "boolean"
+            },
+            "medication_name": {
+              "type": "string"
+            },
+            "intensity_level": {
+              "type": "string",
+              "enum": [
+                "High",
+                "Moderate",
+                "Low",
+                "None"
+              ]
+            },
+            "indication": {
+              "type": "string",
+              "enum": [
+                "ASCVD",
+                "Diabetes_Mellitus",
+                "Primary_Hyperlipidemia",
+                "None"
+              ]
+            },
+            "hedis_spc_supd_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        }
+      }
+    },
+    "assessments_and_care_planning": {
+      "type": "object",
+      "required": [
+        "advance_care_planning",
+        "functional_status_assessment",
+        "pain_assessment",
+        "depression_screening",
+        "social_determinants_of_health"
+      ],
+      "properties": {
+        "advance_care_planning": {
+          "type": "object",
+          "required": [
+            "documented",
+            "provenance"
+          ],
+          "properties": {
+            "documented": {
+              "type": "boolean"
+            },
+            "date_of_service": {
+              "type": "string"
+            },
+            "document_types_present": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Living_Will",
+                  "Healthcare_Proxy_DPOA",
+                  "MOLST_POLST",
+                  "Code_Status_Discussion",
+                  "Surrogate_Designation"
+                ]
+              }
+            },
+            "cpt_category_ii_code": {
+              "type": "string",
+              "enum": [
+                "1157F",
+                "1158F",
+                "None"
+              ]
+            },
+            "hedis_coa_acp_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        },
+        "functional_status_assessment": {
+          "type": "object",
+          "required": [
+            "documented",
+            "provenance"
+          ],
+          "properties": {
+            "documented": {
+              "type": "boolean"
+            },
+            "date_of_service": {
+              "type": "string"
+            },
+            "components_assessed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ADL",
+                  "IADL",
+                  "Mobility_Ambulation",
+                  "Cognitive_Status"
+                ]
+              }
+            },
+            "cpt_category_ii_code": {
+              "type": "string",
+              "enum": [
+                "1170F",
+                "None"
+              ]
+            },
+            "hedis_coa_fsa_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        },
+        "pain_assessment": {
+          "type": "object",
+          "required": [
+            "documented",
+            "provenance"
+          ],
+          "properties": {
+            "documented": {
+              "type": "boolean"
+            },
+            "date_of_service": {
+              "type": "string"
+            },
+            "scale_used": {
+              "type": "string"
+            },
+            "pain_score": {
+              "type": "string"
+            },
+            "cpt_category_ii_code": {
+              "type": "string",
+              "enum": [
+                "1125F",
+                "1126F",
+                "None"
+              ]
+            },
+            "hedis_coa_pa_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        },
+        "depression_screening": {
+          "type": "object",
+          "required": [
+            "screened",
+            "provenance"
+          ],
+          "properties": {
+            "screened": {
+              "type": "boolean"
+            },
+            "tool_name": {
+              "type": "string",
+              "enum": [
+                "PHQ-9",
+                "PHQ-2",
+                "GDS",
+                "Other",
+                "None"
+              ]
+            },
+            "score": {
+              "type": "number"
+            },
+            "score_interpretation": {
+              "type": "string",
+              "enum": [
+                "Negative",
+                "Mild",
+                "Moderate",
+                "Moderately_Severe",
+                "Severe"
+              ]
+            },
+            "follow_up_plan_documented": {
+              "type": "boolean"
+            },
+            "hedis_dsf_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        },
+        "social_determinants_of_health": {
+          "type": "object",
+          "required": [
+            "screened",
+            "provenance"
+          ],
+          "properties": {
+            "screened": {
+              "type": "boolean"
+            },
+            "domains_evaluated": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Food_Insecurity",
+                  "Housing_Instability",
+                  "Transportation_Insecurity",
+                  "Financial_Strain",
+                  "Utility_Insecurity"
+                ]
+              }
+            },
+            "unmet_needs_identified": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "interventions_referred": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "hedis_sns_e_compliant": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "$ref": "#/definitions/Provenance"
+            }
+          }
+        }
+      }
+    },
+    "hedis_quality_measures": {
+      "type": "array",
+      "description": "Standardized HEDIS / QRS / CMS Star Ratings measure audit table",
+      "items": {
+        "type": "object",
+        "required": [
+          "measure_id",
+          "measure_name",
+          "measure_domain",
+          "status",
+          "clinical_finding_summary",
+          "provenance"
+        ],
+        "properties": {
+          "measure_id": {
+            "type": "string",
+            "enum": [
+              "GSD",
+              "HBD",
+              "KED",
+              "EED",
+              "CBP",
+              "COL",
+              "BCS",
+              "CCS",
+              "SPC",
+              "SUPD",
+              "COA-ACP",
+              "COA-MR",
+              "COA-FSA",
+              "COA-PA",
+              "TRC-MRP",
+              "OMW",
+              "DSF",
+              "AIS-E",
+              "SNS-E"
+            ]
+          },
+          "measure_name": {
+            "type": "string"
+          },
+          "measure_domain": {
+            "type": "string",
+            "enum": [
+              "Diabetes_Care",
+              "Cardiovascular_Health",
+              "Preventive_Screening",
+              "Care_for_Older_Adults",
+              "Care_Transitions",
+              "Behavioral_Health",
+              "Bone_Health"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CLOSED_MET",
+              "OPEN_GAP",
+              "EXCLUDED",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "exclusion_reason": {
+            "type": "string"
+          },
+          "target_value_or_criteria": {
+            "type": "string"
+          },
+          "actual_extracted_value": {
+            "type": "string"
+          },
+          "clinical_finding_summary": {
+            "type": "string"
+          },
+          "standard_code_mapped": {
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/definitions/Provenance"
+          }
+        }
+      }
+    },
+    "care_gaps_summary": {
+      "type": "object",
+      "required": [
+        "total_measures_evaluated",
+        "closed_gaps_count",
+        "open_gaps_count",
+        "excluded_count",
+        "open_action_items"
+      ],
+      "properties": {
+        "total_measures_evaluated": {
+          "type": "integer"
+        },
+        "closed_gaps_count": {
+          "type": "integer"
+        },
+        "open_gaps_count": {
+          "type": "integer"
+        },
+        "excluded_count": {
+          "type": "integer"
+        },
+        "open_action_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "measure_id",
+              "gap_description",
+              "recommended_clinical_action",
+              "target_completion_window",
+              "provenance"
+            ],
+            "properties": {
+              "measure_id": {
+                "type": "string"
+              },
+              "gap_description": {
+                "type": "string"
+              },
+              "recommended_clinical_action": {
+                "type": "string"
+              },
+              "target_completion_window": {
+                "type": "string"
+              },
+              "priority_level": {
+                "type": "string",
+                "enum": [
+                  "High",
+                  "Medium",
+                  "Routine"
+                ]
+              },
+              "provenance": {
+                "$ref": "#/definitions/Provenance"
+              }
+            }
+          }
+        }
+      }
+    },
+    "extraction_metadata": {
+      "type": "object",
+      "required": [
+        "extractor_version",
+        "extraction_timestamp_utc",
+        "referential_integrity_verified",
+        "provenance_accuracy_pct"
+      ],
+      "properties": {
+        "extractor_version": {
+          "type": "string"
+        },
+        "extraction_timestamp_utc": {
+          "type": "string"
+        },
+        "referential_integrity_verified": {
+          "type": "boolean"
+        },
+        "provenance_accuracy_pct": {
+          "type": "number"
+        },
+        "notes_or_warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Provenance": {
+      "type": "object",
+      "required": [
+        "source_file",
+        "section_or_page",
+        "verbatim_text",
+        "date_of_service"
+      ],
+      "properties": {
+        "source_file": {
+          "type": "string",
+          "description": "Document filename or path analyzed"
+        },
+        "section_or_page": {
+          "type": "string",
+          "description": "Exact page number or section header"
+        },
+        "verbatim_text": {
+          "type": "string",
+          "description": "Direct, character-exact quote of the finding from the raw document"
+        },
+        "date_of_service": {
+          "type": "string",
+          "description": "Exact encounter or specimen date in YYYY-MM-DD format"
+        },
+        "clinical_provider": {
+          "type": "string"
+        },
+        "bounding_box_or_location": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

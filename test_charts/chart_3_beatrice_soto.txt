@@ -1,0 +1,194 @@
+================================================================================
+BAYSHORE WOMEN'S HEALTH & PREVENTIVE CLINIC
+Facility: Bayshore Ambulatory Care Center | 840 Marina Boulevard, Suite 200
+Record ID: BWH-2026-33901 | Document Type: Comprehensive Well-Woman Preventive Record
+================================================================================
+
+[PAGE 1 OF 4]
+
+--------------------------------------------------------------------------------
+PATIENT DEMOGRAPHICS & PROFILE
+--------------------------------------------------------------------------------
+PATIENT NAME:        SOTO-RODRIGUEZ, BEATRICE L.
+DATE OF BIRTH:       08/09/1963 (Age: 62)
+GENDER:              Female
+MEMBER ID:           COMM-5520914-X
+MRN:                 MRN-3382910
+ACCOUNT NUMBER:      ACT-990142
+COVERAGE PLAN:       Pacific Choice Premier PPO (Commercial Exchange QRS Plan)
+PRIMARY CARE MD:     Camille Dubois, MD (NPI: 1679023481, Family Medicine)
+ENCOUNTER DATE:      04/12/2026 (Annual Well-Woman Preventive Examination)
+
+--------------------------------------------------------------------------------
+ANNUAL PREVENTIVE HEALTH CLINICAL NOTE
+--------------------------------------------------------------------------------
+CHIEF COMPLAINT & HISTORY:
+62-year-old female presents for routine annual well-woman preventive examination.
+Past medical history includes pre-diabetes (impaired fasting glucose), Class I obesity
+(BMI 32.1), and Generalized Anxiety Disorder (GAD). Strong family history of colorectal
+cancer: father diagnosed with colon adenocarcinoma at age 54. Patient recently completed
+diagnostic/surveillance colonoscopy on 04/02/2026 and screening mammogram on 03/20/2026.
+Reports adherence to lifestyle modification and walking program. Denies abnormal vaginal
+bleeding, pelvic pain, breast lumps, nipple discharge, altered bowel habits, or hematochezia.
+
+ACTIVE PROBLEMS & ICD-10 DIAGNOSES:
+1. R73.03  - Pre-diabetes (Active, last HbA1c 5.9%)
+2. E66.01  - Morbid (severe) obesity due to excess calories (BMI 32.1 kg/m2)
+3. Z80.0   - Family history of malignant neoplasm of digestive organs (Father CRC)
+4. F41.1   - Generalized anxiety disorder (Mild, GAD-7 score: 6)
+5. Z01.419 - Encounter for gynecological examination without abnormal findings
+
+VITAL SIGNS FLOWSHEET (Date of Service: 04/12/2026 | Time: 10:15 AM):
+--------------------------------------------------------------------------------
+Measurement             Value          Unit         Reference      Status
+Blood Pressure (Sitting) 118/74         mmHg         < 120/80       OPTIMAL CONTROL
+Heart Rate              68             bpm          60 - 100       Normal Regular
+Respiratory Rate        14             breaths/min  12 - 20        Normal
+Temperature             98.2           deg F        97.0 - 99.0    Afebrile
+Height                  63.0 (5 ft 3 in) in                        Standard
+Weight                  181.0          lbs                         Stable
+Body Mass Index (BMI)   32.1           kg/m2        18.5 - 24.9    Obesity Class I
+Pain Rating Score       0 / 10         Numeric      0 - 10         No Pain (1126F)
+--------------------------------------------------------------------------------
+
+LONGITUDINAL WEIGHT & BMI 36-MONTH TREND GRAPH:
+Date         Weight (lbs)   BMI (kg/m2)    Clinical Status
+04/12/2026   181.0          32.1           Current Exam (Down 11 lbs)
+04/10/2025   186.5          33.0           Prior Annual
+04/15/2024   192.0          34.0           Prior Annual
+04/08/2023   198.0          35.1           Obesity Class II (Baseline)
+
+WEIGHT TRAJECTORY (lbs):
+200 | * (198.0 lbs - Apr 2023)
+195 |       * (192.0 lbs - Apr 2024)
+190 |             * (186.5 lbs - Apr 2025)
+185 |
+180 |                   * (181.0 lbs - Apr 2026: Total 17.0 lbs Weight Loss)
+175 |_________________________________________________
+      2023      2024      2025      2026 (Years)
+
+================================================================================
+[PAGE 2 OF 4]
+
+--------------------------------------------------------------------------------
+ENDOSCOPY, PATHOLOGY & CERVICAL CANCER SCREENING REPORTS
+--------------------------------------------------------------------------------
+
+1. COLONOSCOPY PROCEDURE REPORT (HEDIS COL MEASURE):
+- Date of Procedure: 04/02/2026
+- Performing Endoscopist: Arthur Vance, MD (Gastroenterology, NPI: 1390882110)
+- Facility: Bayshore Endoscopy Surgical Center
+- Indication: High-risk screening / surveillance due to strong family history of CRC.
+- Extent of Exam: Cecum reached and landmarks confirmed (ileocecal valve & appendiceal orifice).
+- Bowel Preparation: Boston Bowel Preparation Scale (BBPS) = 9/9 (Excellent prep).
+- Findings:
+  1. Ascending Colon: 6 mm sessile polyp at 80 cm. Completely removed with cold snare.
+  2. Transverse Colon: 4 mm flat polyp at 55 cm. Completely removed with cold snare.
+  3. Remainder of colon, rectum, and terminal ileum were normal.
+- Tissue Submitted: Bottles A (Ascending) and B (Transverse) to Pathology.
+
+2. SURGICAL PATHOLOGY REPORT (Date of Report: 04/05/2026):
+- Pathologist: Dr. Evelyn Reed, MD (Anatomic Pathology)
+- Specimen A (Ascending Polyp): Tubular adenoma, fragments measuring 0.6 cm. No high-grade dysplasia. Margins clear.
+- Specimen B (Transverse Polyp): Tubular adenoma, measuring 0.4 cm. Benign tubular architecture without malignancy.
+- Diagnosis: Tubular Adenomas (x2) with low-grade dysplasia.
+- Surveillance Recommendation: Repeat surveillance colonoscopy in **5 years** (Due: 04/2031).
+- Quality Measure Status: CLOSED / MET for HEDIS COL (100% compliant).
+
+3. CERVICAL CANCER SCREENING PATHOLOGY (HEDIS CCS MEASURE):
+- Date of Collection: 04/12/2026 (During today's Well-Woman Exam)
+- Performing Clinician: Camille Dubois, MD
+- Test Performed: ThinPrep Pap Test with Reflex High-Risk HPV mRNA (Aptima).
+- Cytology Result: NEGATIVE FOR INTRAEPITHELIAL LESION OR MALIGNANCY (NILM).
+  Adequate endocervical and transformation zone component present.
+- High-Risk HPV Panel: NEGATIVE / UNDETECTED for 14 High-Risk HPV types (including HPV 16 and 18/45).
+- Interpretation: Normal Cervical Cytology + Negative hrHPV Co-Testing.
+- Next Recommended Screening: Routine Co-Testing in **5 years** (Due: 04/2031).
+- Quality Measure Status: CLOSED / MET for HEDIS CCS (100% compliant).
+
+================================================================================
+[PAGE 3 OF 4]
+
+--------------------------------------------------------------------------------
+BREAST IMAGING & DIAGNOSTIC LABORATORY FLOWSHEET
+--------------------------------------------------------------------------------
+
+1. SCREENING BILATERAL MAMMOGRAPHY (HEDIS BCS MEASURE):
+- Date of Service: 03/20/2026
+- Performing Radiologist: Marcus Brody, MD (Diagnostic Radiology)
+- Facility: Bayshore Women's Imaging Pavilion
+- Examination: Bilateral 3D Digital Screening Mammography with Tomosynthesis.
+- Breast Density: Category B - Scattered areas of fibroglandular density.
+- Findings: Bilateral CC and MLO views with 3D tomosynthesis reconstruction slices.
+  No suspicious masses, architectural distortion, or microcalcification clusters.
+  Symmetric retroareolar regions. Axillary regions negative for adenopathy.
+- IMPRESSION: BI-RADS CATEGORY 1: NEGATIVE BILATERAL MAMMOGRAM.
+- Recommendation: Routine annual screening mammogram in 03/2027.
+- Quality Measure Status: CLOSED / MET for HEDIS BCS 2026 (CPT 77067).
+
+2. LABORATORY CHEMISTRY & METABOLIC PANEL (Specimen Date: 04/12/2026):
+---------------------------------------------------------------------------------------------
+Analyte Name           Verbatim Label          Result  Unit         Ref Range    Flag  LOINC
+---------------------------------------------------------------------------------------------
+Hemoglobin A1c         A1C-wb (Hemoglobin A1c) 5.9     %            4.8 - 5.6    H     4548-4
+Glucose (Fasting)      FASTING GLUCOSE         104     mg/dL        70 - 99      H     1558-6
+Total Cholesterol      CHOLESTEROL, TOTAL      198     mg/dL        100 - 199    Normal 2093-3
+Triglycerides          TRIGLYCERIDES           132     mg/dL        0 - 149      Normal 2571-8
+HDL Cholesterol        HDL CHOLESTEROL         54      mg/dL        > 50         Normal 2085-9
+LDL Cholesterol        LDL-C (CALCULATED)      118     mg/dL        < 100        H     13457-7
+Serum Creatinine       CREATININE              0.82    mg/dL        0.50 - 1.10  Normal 2160-0
+Estimated GFR          eGFR (CKD-EPI)          92.0    mL/min/1.73m2 >= 60.0     Normal 33914-3
+TSH                    TSH, SENSITIVE          2.14    mIU/L        0.45 - 4.50  Normal 3016-3
+Vitamin D (25-OH)      25-HYDROXY VIT D        38.5    ng/mL        30.0 - 100.0 Normal 62292-8
+---------------------------------------------------------------------------------------------
+*Metabolic Assessment*: Stable pre-diabetes with A1c 5.9%. Normal renal and thyroid function.
+
+================================================================================
+[PAGE 4 OF 4]
+
+--------------------------------------------------------------------------------
+BEHAVIORAL HEALTH, SOCIAL DETERMINANTS (SDOH) & IMMUNIZATIONS
+--------------------------------------------------------------------------------
+
+1. DEPRESSION & ANXIETY SCREENINGS (Date of Service: 04/12/2026):
+- PHQ-9 Depression Screen: Score 2 / 27 (Negative / Minimal). CPT II: 3725F.
+- GAD-7 Anxiety Screen: Score 6 / 21 (Mild Anxiety). Managed non-pharmacologically.
+- Quality Measure Status: CLOSED / MET for HEDIS DSF (Depression Screening).
+
+2. SOCIAL DETERMINANTS OF HEALTH (SDOH / SNS-E) (Date of Service: 04/12/2026):
+- Food Insecurity Screen: Negative (Adequate food access).
+- Housing Stability Screen: Negative (Stable permanent housing).
+- Transportation Barrier Screen: POSITIVE (Patient reports lack of personal vehicle
+  and difficulty obtaining rides for specialist visits across town).
+- Intervention Documented: Social worker referral placed for County Senior Ride Transit Voucher Program (ICD-10 Z59.82).
+- Quality Measure Status: CLOSED / MET for HEDIS SNS-E (Screening and Intervention).
+
+3. ADULT IMMUNIZATION STATUS (HEDIS AIS-E FLOWSHEET):
+---------------------------------------------------------------------------------------------
+Vaccine Name               Date Administered   Lot #       Site/Route     Status
+---------------------------------------------------------------------------------------------
+Influenza (Quadrivalent)   10/14/2025          FL-88912A   Left Deltoid   Up to date (2025-2026)
+Tdap (Adacel)              05/20/2020          TD-44019B   Right Deltoid  Up to date (10-yr window)
+Recombinant Zoster (Shingrix Dose 1) 04/12/2026 SH-99120C  Left Deltoid   Administered Today
+Recombinant Zoster (Shingrix Dose 2) PENDING (Scheduled 06/2026)          Due in 2-6 months
+COVID-19 Updated Booster   09/28/2025          CV-10928D   Right Deltoid  Up to date
+---------------------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+HEDIS / QRS QUALITY MEASURE SUMMARY & CARE GAPS
+--------------------------------------------------------------------------------
+Measure ID  Measure Description                   Status       Evidence / Finding
+---------------------------------------------------------------------------------------------
+COL         Colorectal Cancer Screening           CLOSED_MET   Colonoscopy on 04/02/2026 [45378]
+BCS         Breast Cancer Screening               CLOSED_MET   Bilateral Mammo on 03/20/2026 [77067]
+CCS         Cervical Cancer Screening             CLOSED_MET   Pap + hrHPV Co-test on 04/12/2026
+CBP         Controlling High Blood Pressure       CLOSED_MET   118/74 mmHg on 04/12/2026 [3074F/3078F]
+DSF         Depression Screening & Follow-Up      CLOSED_MET   PHQ-9 Score: 2 on 04/12/2026
+SNS-E       Social Need Screening & Intervention  CLOSED_MET   Transportation transit referral
+AIS-E       Adult Immunization Status             CLOSED_MET   Flu, Tdap, COVID, Shingrix Dose 1
+---------------------------------------------------------------------------------------------
+TOTAL MEASURES EVALUATED: 7 | CLOSED GAPS: 7 | OPEN GAPS: 0 | COMPLIANCE: 100%
+
+Provider Electronic Signature:
+Camille Dubois, MD | NPI: 1679023481 | Signed: 04/12/2026 12:30 PM EST
+================================================================================

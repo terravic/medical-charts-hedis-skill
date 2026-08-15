@@ -1,0 +1,241 @@
+================================================================================
+OAKRIDGE HEALTH SYSTEM | COMPREHENSIVE OUTPATIENT RECORD
+Facility: Oakridge Internal Medicine Clinic | 1200 Health Park Blvd, Suite 400
+Record ID: EHR-2026-98102 | Document Type: Multi-Page Clinical Chart & Lab Flowsheet
+================================================================================
+
+[PAGE 1 OF 4]
+
+--------------------------------------------------------------------------------
+PATIENT PROFILE & DEMOGRAPHICS
+--------------------------------------------------------------------------------
+PATIENT NAME:        VANCE, ELEANOR V.
+DATE OF BIRTH:       11/14/1954 (Age: 71)
+GENDER:              Female
+MEMBER ID:           MED-8849201-A
+MRN:                 MRN-4920188
+ACCOUNT NUMBER:      ACT-771204
+COVERAGE PLAN:       Medicare Advantage Complete HMO (Plan ID: MA-6620-NCQA)
+PRIMARY CARE MD:     Sarah Jenkins, MD (NPI: 1497820134, Specialty: Internal Medicine)
+ENCOUNTER DATE:      03/30/2026 (Annual Comprehensive Wellness Encounter)
+
+--------------------------------------------------------------------------------
+CLINICAL PROGRESS NOTE (ANNUAL WELLNESS VISIT)
+--------------------------------------------------------------------------------
+CHIEF COMPLAINT & INTERVAL HISTORY:
+Patient presents for her scheduled Annual Comprehensive Wellness Visit and chronic
+disease management. History of Type 2 Diabetes Mellitus (diagnosed 2014), Essential
+Hypertension, CKD Stage 3a (moderate impairment), Hyperlipidemia, and Major
+Depressive Disorder (currently stable on Sertraline). Patient reports overall good
+energy. Denies polyuria, polydipsia, paresthesias, chest pressure, shortness of
+breath, visual blurriness, or lower extremity edema. Compliant with home medications
+and daily blood glucose self-monitoring (fasting sugars range 110-135 mg/dL).
+
+ACTIVE PROBLEM LIST & ICD-10 DIAGNOSES:
+1. E11.22  - Type 2 diabetes mellitus with diabetic chronic kidney disease (Active)
+2. N18.31  - Chronic kidney disease, stage 3a (Active, baseline eGFR 50-55)
+3. I10     - Essential (primary) hypertension (Active, well-controlled today)
+4. E78.5   - Hyperlipidemia, unspecified (Active, on Atorvastatin 20mg daily)
+5. F33.0   - Major depressive disorder, recurrent, in full remission (Active)
+6. Z78.1   - Physical restraint status / Fall risk assessment completed
+
+VITAL SIGNS FLOWSHEET (Date of Service: 03/30/2026 | Time: 09:15 AM - 09:40 AM)
+--------------------------------------------------------------------------------
+Time     Measurement             Value          Unit     Position/Site   Status
+09:15 AM Blood Pressure (Triage) 142/88         mmHg     Sitting / R Arm Elevated
+09:35 AM BP (Repeat Sitting)     126/76         mmHg     Sitting / R Arm NORMAL (Lowest Confirmed)
+09:15 AM Heart Rate              72             bpm      Radial          Regular
+09:15 AM Respiratory Rate        16             breaths/min Unlabored   Normal
+09:15 AM Temperature             98.4           deg F    Oral            Afebrile
+09:15 AM SpO2                    98             %        Room Air        Normal
+09:15 AM Height                  64.5 (5 ft 4.5 in) in                   Standard
+09:15 AM Weight                  168.0          lbs      Standing        Stable
+09:15 AM Body Mass Index (BMI)   28.3           kg/m2    Calculated      Overweight
+09:15 AM Pain Severity Score     0 / 10         Numeric  Universal       No Pain (1126F)
+--------------------------------------------------------------------------------
+*Clinical Note on BP*: Initial triage reading at 09:15 AM was 142/88 mmHg. Repeat
+seated blood pressure performed at rest at 09:35 AM via calibrated automated cuff was
+126/76 mmHg. Lowest confirmed reading for HEDIS CBP measure is 126/76 mmHg.
+
+ACTIVE MEDICATIONS REVIEWED (Date of Service: 03/30/2026):
+1. Metformin HCl 1000 mg Oral Tablet - Take 1 tablet by mouth twice daily with meals
+2. Empagliflozin (Jardiance) 10 mg Oral Tablet - Take 1 tablet by mouth once daily
+3. Lisinopril 20 mg Oral Tablet - Take 1 tablet by mouth once daily in the morning
+4. Atorvastatin Calcium 20 mg Oral Tablet - Take 1 tablet by mouth at bedtime
+5. Sertraline HCl 50 mg Oral Tablet - Take 1 tablet by mouth once daily
+6. Aspirin 81 mg Oral Enteric Coated Tablet - Take 1 tablet by mouth once daily
+*Medication Review Confirmation*: Complete medication regimen reconciled and reviewed
+with patient by Dr. Sarah Jenkins, MD on 03/30/2026. Documented compliance (CPT II 1159F).
+
+================================================================================
+[PAGE 2 OF 4]
+
+--------------------------------------------------------------------------------
+LONGITUDINAL LABORATORY FLOWSHEET (SPECIMEN DATE: 03/30/2026)
+--------------------------------------------------------------------------------
+Facility: Oakridge Central Diagnostic Laboratory | CLIA # 36D0891240
+Ordering Provider: Sarah Jenkins, MD | Specimen Source: Blood & Random Clean Catch Urine
+
+Analyte Name           Verbatim Analyte Label  Result  Unit         Ref Range    Flag  LOINC
+---------------------------------------------------------------------------------------------
+Hemoglobin A1c         A1C-wb (Hemoglobin A1c) 6.8     %            4.8 - 5.6    H     4548-4
+Estimated GFR (CKD-EPI) eGFRbyCREA             52.0    mL/min/1.73m2 >= 60.0     L     33914-3
+Serum Creatinine       CREATININE              1.34    mg/dL        0.50 - 1.10  H     2160-0
+Blood Urea Nitrogen    BUN                     22.0    mg/dL        7.0 - 20.0   H     3094-0
+Sodium                 SODIUM                  139     mmol/L       135 - 145    Normal 2951-2
+Potassium              POTASSIUM               4.4     mmol/L       3.5 - 5.1    Normal 2823-3
+Chloride               CHLORIDE                102     mmol/L       98 - 107     Normal 2075-0
+Carbon Dioxide (CO2)   CO2                     24      mmol/L       21 - 31      Normal 2028-9
+Glucose (Fasting)      GLUCOSE, FASTING        118     mg/dL        70 - 99      H     1558-6
+Calcium                CALCIUM                 9.3     mg/dL        8.6 - 10.2   Normal 17861-6
+Total Cholesterol      CHOLESTEROL, TOTAL      162     mg/dL        100 - 199    Normal 2093-3
+Triglycerides          TRIGLYCERIDES           145     mg/dL        0 - 149      Normal 2571-8
+HDL Cholesterol        HDL CHOLESTEROL         48      mg/dL        > 50         L     2085-9
+LDL Cholesterol (Calc) LDL-CHOL (CALCULATED)   85      mg/dL        < 100        Normal 13457-7
+Urine Albumin/Creat    uACR (Urine Alb/Creat)  **NOT COMPLETED IN 2026 - PENDING ORDER** 14959-1
+---------------------------------------------------------------------------------------------
+
+HISTORICAL HbA1c 24-MONTH TRAJECTORY & TREND GRAPH:
+Date         Verbatim Result  Control Category      CPT II Code
+03/30/2026   6.8 %            Good Control (<8.0%)  3044F (Met)
+09/24/2025   7.2 %            Good Control (<8.0%)  3051F (Met)
+03/18/2025   7.6 %            Good Control (<8.0%)  3051F (Met)
+09/12/2024   8.4 %            Intermediate Control  3052F
+03/05/2024   9.1 %            Poor Control (>9.0%)  3046F
+
+HbA1c TREND GRAPH (%):
+9.5 |      * (9.1% - Mar 2024: Poor Control)
+9.0 | ---------------------------------------------------- [HEDIS Poor Control Threshold: >9.0%]
+8.5 |            * (8.4% - Sep 2024)
+8.0 | ---------------------------------------------------- [HEDIS Good Control Threshold: <8.0%]
+7.5 |                  * (7.6% - Mar 2025)
+7.0 |                        * (7.2% - Sep 2025)
+6.5 |                              * (6.8% - Mar 2026: GOOD CONTROL - CLOSED GAP)
+6.0 |_____________________________________________________
+      03/24    09/24    03/25    09/25    03/26 (Dates)
+
+HISTORICAL eGFR (mL/min/1.73m2) TRAJECTORY:
+03/30/2026: 52.0 mL/min/1.73m2 | Stage 3a CKD (Mild-to-moderate reduction)
+09/24/2025: 54.0 mL/min/1.73m2
+03/18/2025: 53.0 mL/min/1.73m2
+03/05/2024: 56.0 mL/min/1.73m2
+*Renal Trend Summary*: Stable Stage 3a CKD without rapid functional decline.
+
+================================================================================
+[PAGE 3 OF 4]
+
+--------------------------------------------------------------------------------
+DIAGNOSTIC SCREENINGS & SPECIALTY CONSULTATION REPORTS
+--------------------------------------------------------------------------------
+
+1. DIABETIC RETINAL EYE EXAMINATION (HEDIS EED MEASURE):
+- Date of Service: 01/14/2026
+- Performing Specialist: Robert Alvarez, OD (Optometry, State Lic # OPT-99120)
+- Facility: Valley Eye Care & Retinal Specialists | 450 Medical Heights Dr
+- Examination Technique: Bilateral dilated fundus examination with high-resolution
+  digital 7-field retinal photography (Optos Daytona).
+- Findings:
+  - Right Eye (OD): Clear optic disc, normal cup-to-disc ratio (0.3). Macula flat and
+    sharp. No microaneurysms, blot hemorrhages, hard exudates, or neovascularization.
+  - Left Eye (OS): Normal disc and vessel architecture. No evidence of diabetic
+    retinopathy or clinically significant macular edema.
+- Impression & Staging: Negative for diabetic retinopathy OU (Both Eyes).
+- Follow-up Interval: Recommended routine annual dilated screening in 12 months.
+- CPT II Quality Billing: 2022F (Dilated eye exam performed with interpretation) +
+  3072F (Diabetic retinal exam negative for retinopathy in measurement year).
+- Quality Measure Status: CLOSED / MET for HEDIS EED 2026.
+
+2. SCREENING BILATERAL MAMMOGRAPHY (HEDIS BCS MEASURE):
+- Date of Service: 10/18/2025
+- Performing Radiologist: Clara Vance-Miller, MD (Diagnostic Radiology)
+- Facility: Oakridge Comprehensive Breast Imaging Center
+- Technique: Bilateral 3D Digital Breast Tomosynthesis with CAD.
+- Comparison: Prior mammogram 10/05/2023.
+- Findings: Bilateral breast tissue demonstrates scattered fibroglandular densities.
+  No dominant masses, architectural distortion, or suspicious grouped microcalcifications.
+  Skin and nipple contours are symmetric and normal. Axillary lymph nodes unremarkable.
+- Assessment: BI-RADS CATEGORY 1: NEGATIVE BILATERAL MAMMOGRAM.
+- Recommendation: Routine annual screening mammogram in 10/2026.
+- Lookback Verification: Completed within the 27-month HEDIS lookback window (10/18/2025).
+- Quality Measure Status: CLOSED / MET for HEDIS BCS 2026.
+
+3. COLORECTAL CANCER SCREENING (HEDIS COL MEASURE):
+- Date of Service: 05/14/2021 (Colonoscopy)
+- Performing Gastroenterologist: Dr. Gregory Hayes, MD (Gastroenterology)
+- Facility: Metro Endoscopy Surgical Suites
+- Findings: Complete colonoscopy to cecum. Quality of bowel prep: Excellent. Normal
+  colonic mucosa throughout ascending, transverse, descending, and sigmoid colon.
+  No polyps, ulcerations, or masses identified. Normal terminal ileum.
+- Assessment: Normal screening colonoscopy.
+- Recommendation: Repeat screening colonoscopy in 10 years (Due: 05/2031).
+- Lookback Verification: Completed 05/14/2021 (valid for 10-year HEDIS lookback).
+- Quality Measure Status: CLOSED / MET for HEDIS COL 2026.
+
+================================================================================
+[PAGE 4 OF 4]
+
+--------------------------------------------------------------------------------
+BEHAVIORAL HEALTH, FUNCTIONAL ASSESSMENT & CARE FOR OLDER ADULTS
+--------------------------------------------------------------------------------
+
+1. PHQ-9 DEPRESSION SCREENING (Date of Service: 03/30/2026):
+- Administered Tool: Standard 9-Question Patient Health Questionnaire (PHQ-9)
+- Total Score: 4 out of 27 (Interpretation: Minimal / In Remission)
+- Breakdown: Mood (0), Sleep (1), Fatigue (1), Appetite (1), Concentration (1), Anhedonia (0), Guilt (0), Psychomotor (0), Suicidal Ideation (0 - Strictly Negative).
+- Clinical Assessment: Depression well-managed on Sertraline 50mg daily.
+- Quality Measure Status: CLOSED / MET for HEDIS DSF (Depression Screening).
+
+2. ADVANCE CARE PLANNING (COA-ACP) (Date of Service: 03/30/2026):
+- Discussion Conducted By: Dr. Sarah Jenkins, MD
+- Advance Directives Present: Patient executed Living Will and Durable Power of
+  Attorney for Healthcare (Healthcare Proxy: Daughter, Jennifer Vance, Tel: 555-019-4821).
+- Discussion Summary: Patient affirms full code status currently, desires all life-
+  sustaining treatment unless irreversible terminal condition or persistent vegetative state.
+- Documentation: Copy of validated Healthcare Proxy placed in permanent EHR chart.
+- CPT II Quality Code: 1157F (Advance care planning document in medical record).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-ACP 2026.
+
+3. FUNCTIONAL STATUS & FALL RISK ASSESSMENT (COA-FSA) (Date of Service: 03/30/2026):
+- Activities of Daily Living (ADLs): Fully independent in bathing, dressing, eating, transferring, toileting, continence (Score: 6/6).
+- Instrumental ADLs (IADLs): Independent in cooking, shopping, finances, medication management.
+- Mobility / Ambulation: Steady gait without assistive devices. Timed Up and Go (TUG) = 9.8 seconds (Normal < 12s).
+- Cognitive Assessment: Mini-Cog Score: 5/5 (Clock draw normal, 3/3 word recall).
+- CPT II Quality Code: 1170F (Functional status assessed).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-FSA 2026.
+
+4. PAIN ASSESSMENT (COA-PA) (Date of Service: 03/30/2026):
+- Assessment Tool: 0-10 Numeric Pain Rating Scale.
+- Result: Score 0/10 (Patient denies acute or chronic pain today).
+- CPT II Quality Code: 1126F (Pain assessment conducted, no pain documented).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-PA 2026.
+
+--------------------------------------------------------------------------------
+HEDIS & CMS STAR RATINGS QUALITY REGISTRY SUMMARY TABLE
+--------------------------------------------------------------------------------
+Measure ID  Measure Description                   Status       Documented Value / Evidence
+---------------------------------------------------------------------------------------------
+GSD         Glycemic Status Assessment (<8.0%)    CLOSED_MET   HbA1c 6.8% (03/30/2026) [3044F]
+CBP         Controlling High Blood Pressure       CLOSED_MET   126/76 mmHg sitting (03/30/2026)
+EED         Diabetic Retinal Eye Examination      CLOSED_MET   Negative Dilated Exam (01/14/2026)
+BCS         Breast Cancer Screening               CLOSED_MET   Bilateral Mammo (10/18/2025)
+COL         Colorectal Cancer Screening           CLOSED_MET   Colonoscopy (05/14/2021)
+SUPD        Statin Use in Persons with Diabetes   CLOSED_MET   Atorvastatin 20mg daily active
+COA-ACP     Advance Care Planning                 CLOSED_MET   Living Will & DPOA on file [1157F]
+COA-MR      Medication Review Post-Visit          CLOSED_MET   Complete med review [1159F]
+COA-FSA     Functional Status Assessment          CLOSED_MET   ADL/IADL/Mini-Cog [1170F]
+COA-PA      Pain Assessment                       CLOSED_MET   Pain Score 0/10 [1126F]
+DSF         Depression Screening & Follow-up      CLOSED_MET   PHQ-9 Score: 4 (03/30/2026)
+KED         Kidney Health Evaluation for Diabetes OPEN_GAP     eGFR 52 done; uACR test OVERDUE
+---------------------------------------------------------------------------------------------
+
+OPEN CARE GAP CLINICAL ACTION ITEM:
+- Measure ID: KED (Kidney Health Evaluation for Diabetes)
+- Status: OPEN CARE GAP (Unmet)
+- Gap Detail: Patient completed serum creatinine and eGFR on 03/30/2026 (52.0 mL/min/1.73m2),
+  but Urine Albumin-to-Creatinine Ratio (uACR) test was NOT completed in measurement year 2026.
+- Action Ordered: Dr. Sarah Jenkins ordered spot urine microalbumin and urine creatinine panel
+  to be collected within 30 days.
+
+Attending Physician Electronic Signature:
+Sarah Jenkins, MD | NPI: 1497820134 | Signed: 03/30/2026 11:15 AM EST
+================================================================================

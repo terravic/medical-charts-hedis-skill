@@ -1,0 +1,392 @@
+{
+  "patient_profile": {
+    "verbatim_name": "THORNE, MARCUS A.",
+    "normalized_name": "Marcus A. Thorne",
+    "date_of_birth": "1948-03-22",
+    "verbatim_dob": "03/22/1948",
+    "gender": "Male",
+    "identifiers": [
+      {
+        "type": "Member_ID",
+        "value": "MA-7731094-C"
+      },
+      {
+        "type": "MRN",
+        "value": "MRN-1094773"
+      },
+      {
+        "type": "Account_Number",
+        "value": "SJ-INP-88301"
+      }
+    ],
+    "coverage_plan": "Senior Care Medicare Advantage Dual-SNP (HMO D-SNP)"
+  },
+  "document_metadata": {
+    "source_file": "chart_2_marcus_thorne.txt",
+    "document_type": "Inpatient Discharge & Outpatient TRC Encounter",
+    "dates_of_service_found": [
+      "2026-03-08",
+      "2026-03-12",
+      "2026-03-13",
+      "2026-03-18",
+      "2024-09-14"
+    ],
+    "facility_name": "St. Jude Regional Medical Center & Oakridge Senior Health Center",
+    "primary_provider": {
+      "name": "Helen Mirren, MD",
+      "role": "Attending Outpatient Physician",
+      "npi": "1290384711",
+      "specialty": "Internal Medicine"
+    },
+    "total_pages": 4
+  },
+  "clinical_encounters": [
+    {
+      "encounter_id": "ENC-INP-2026-0308",
+      "date_of_service": "2026-03-08",
+      "encounter_type": "Inpatient_Acute",
+      "attending_provider": "Raymond Zhang, MD",
+      "chief_complaint_or_reason": "Acute substernal crushing chest pain radiating to left jaw (STEMI)",
+      "diagnoses": [
+        {
+          "icd10_code": "I21.19",
+          "description": "ST elevation myocardial infarction involving other coronary artery (Inferior STEMI)",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "I25.10",
+          "description": "Atherosclerotic heart disease of native coronary artery with angina pectoris",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "I50.9",
+          "description": "Heart failure with preserved ejection fraction (HFpEF, LVEF 52%)",
+          "clinical_status": "Active"
+        },
+        {
+          "icd10_code": "I48.0",
+          "description": "Paroxysmal atrial fibrillation",
+          "clinical_status": "Active"
+        }
+      ],
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 1 OF 4] - HOSPITAL COURSE",
+        "verbatim_text": "78-year-old male with known hypertension and hyperlipidemia presented to the Emergency Department on 03/08/2026 with acute substernal crushing chest pain",
+        "date_of_service": "2026-03-08"
+      }
+    },
+    {
+      "encounter_id": "ENC-TRC-2026-0318",
+      "date_of_service": "2026-03-18",
+      "encounter_type": "Outpatient_PCP",
+      "attending_provider": "Helen Mirren, MD",
+      "chief_complaint_or_reason": "Post-discharge transition of care visit (6 days post-STEMI discharge)",
+      "diagnoses": [
+        {
+          "icd10_code": "I25.10",
+          "description": "ASCVD post-STEMI",
+          "clinical_status": "Active"
+        }
+      ],
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - POST-DISCHARGE TRANSITION OF CARE",
+        "verbatim_text": "Post-Discharge Patient Engagement: In-person clinical office visit conducted on 03/18/2026 (6 days post-discharge - Meets TRC-3 within 14 days).",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  ],
+  "vital_signs": [
+    {
+      "measurement_name": "Blood_Pressure",
+      "verbatim_name": "Blood Pressure",
+      "date_of_service": "2026-03-18",
+      "systolic_value": 124.0,
+      "diastolic_value": 76.0,
+      "unit": "mmHg",
+      "patient_position": "Sitting",
+      "is_hedis_controlling_bp_eligible": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - VITAL SIGNS",
+        "verbatim_text": "Blood Pressure: 124/76 mmHg (Sitting, Right Arm) | Heart Rate: 66 bpm (Regular)",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  ],
+  "laboratory_results": [
+    {
+      "analyte_name": "LDL_Cholesterol",
+      "verbatim_name": "LDL Cholesterol",
+      "loinc_code": "13457-7",
+      "date_of_service": "2026-03-18",
+      "result_value": 58.0,
+      "raw_result_string": "58 mg/dL",
+      "unit": "mg/dL",
+      "reference_range": "< 100",
+      "abnormal_flag": "Normal",
+      "hedis_relevance": {
+        "measure_id": "SPC",
+        "is_numerator_compliant": true,
+        "interpretation": "Excellent LDL response on High-Intensity Statin"
+      },
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 3 OF 4] - LABORATORY CHEMISTRY",
+        "verbatim_text": "LDL Cholesterol: 58 mg/dL (Excellent reduction on Atorvastatin 80 mg daily)",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    {
+      "analyte_name": "Serum_Creatinine",
+      "verbatim_name": "Serum Creatinine",
+      "loinc_code": "2160-0",
+      "date_of_service": "2026-03-18",
+      "result_value": 1.12,
+      "raw_result_string": "1.12 mg/dL",
+      "unit": "mg/dL",
+      "reference_range": "0.50 - 1.10",
+      "abnormal_flag": "Normal",
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 3 OF 4] - LABORATORY CHEMISTRY",
+        "verbatim_text": "Serum Creatinine: 1.12 mg/dL (Baseline recovery; was 1.4 post-catheterization)",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  ],
+  "diagnostic_screenings": [
+    {
+      "screening_type": "Colorectal_Cancer_FIT_DNA",
+      "hedis_measure_id": "COL",
+      "date_of_service": "2024-09-14",
+      "performing_provider": "Exact Sciences / Oakridge Diagnostic Lab",
+      "provider_specialty": "Clinical Laboratory",
+      "result_summary": "Cologuard FIT-DNA Negative",
+      "findings_detail": "Negative FIT-DNA screening completed within 3-year lookback.",
+      "surveillance_interval_recommended": "3 years",
+      "satisfies_hedis_lookback": true,
+      "lookback_period_years": 3.0,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS MEASURE SUMMARY",
+        "verbatim_text": "COL         Colorectal Cancer Screening           CLOSED_MET   Cologuard FIT-DNA Neg (09/14/2024)",
+        "date_of_service": "2024-09-14"
+      }
+    }
+  ],
+  "medications_and_reconciliation": {
+    "active_medications": [
+      {
+        "medication_name": "Atorvastatin Calcium",
+        "rxnorm_or_drug_class": "HMG-CoA Reductase Inhibitor",
+        "dosage": "80 mg",
+        "frequency": "Once daily at bedtime",
+        "route": "Oral",
+        "indication": "ASCVD Secondary Prevention",
+        "provenance": {
+          "source_file": "chart_2_marcus_thorne.txt",
+          "section_or_page": "[PAGE 1 OF 4] - DISCHARGE MEDICATIONS PRESCRIBED",
+          "verbatim_text": "1. Atorvastatin Calcium 80 mg Oral Tablet - Take 1 tablet daily at bedtime (High Intensity)",
+          "date_of_service": "2026-03-12"
+        }
+      }
+    ],
+    "post_discharge_medication_reconciliation": {
+      "performed": true,
+      "reconciliation_date": "2026-03-18",
+      "discharge_date": "2026-03-12",
+      "days_from_discharge": 6,
+      "reconciled_by": "Helen Mirren, MD",
+      "cpt_category_ii_code": "1159F",
+      "hedis_mrp_compliant": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - POST-DISCHARGE MEDICATION RECONCILIATION",
+        "verbatim_text": "Reconciliation Date: 03/18/2026 (Performed within 30 days of hospital discharge).",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    "statin_therapy_assessment": {
+      "statin_prescribed": true,
+      "medication_name": "Atorvastatin Calcium 80 mg",
+      "intensity_level": "High",
+      "indication": "ASCVD",
+      "hedis_spc_supd_compliant": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - POST-DISCHARGE MEDICATION RECONCILIATION",
+        "verbatim_text": "Atorvastatin            20 mg daily         80 mg daily (High)     CONTINUE 80 mg daily (SPC Compliant)",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  },
+  "assessments_and_care_planning": {
+    "advance_care_planning": {
+      "documented": true,
+      "date_of_service": "2026-03-18",
+      "document_types_present": [
+        "MOLST_POLST",
+        "Code_Status_Discussion"
+      ],
+      "cpt_category_ii_code": "1158F",
+      "hedis_coa_acp_compliant": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1158F (Advance care planning discussed and documented).",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    "functional_status_assessment": {
+      "documented": true,
+      "date_of_service": "2026-03-18",
+      "components_assessed": [
+        "ADL",
+        "Mobility_Ambulation",
+        "Cognitive_Status"
+      ],
+      "cpt_category_ii_code": "1170F",
+      "hedis_coa_fsa_compliant": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1170F (Functional status assessed).",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    "pain_assessment": {
+      "documented": true,
+      "date_of_service": "2026-03-18",
+      "scale_used": "0-10 Numeric Rating Scale",
+      "pain_score": "0/10",
+      "cpt_category_ii_code": "1126F",
+      "hedis_coa_pa_compliant": true,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1126F (Pain assessment conducted, no pain reported).",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    "depression_screening": {
+      "screened": false,
+      "follow_up_plan_documented": false,
+      "hedis_dsf_compliant": false,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - POST-DISCHARGE TRANSITION OF CARE",
+        "verbatim_text": "POST-DISCHARGE TRANSITION OF CARE (TRC) OUTPATIENT ENCOUNTER NOTE",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    "social_determinants_of_health": {
+      "screened": false,
+      "domains_evaluated": [],
+      "unmet_needs_identified": [],
+      "interventions_referred": [],
+      "hedis_sns_e_compliant": false,
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 2 OF 4] - POST-DISCHARGE TRANSITION OF CARE",
+        "verbatim_text": "FACILITY: Oakridge Senior Health Center | Clinic Visit Date: 03/18/2026 (6 Days Post-Discharge)",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  },
+  "hedis_quality_measures": [
+    {
+      "measure_id": "TRC-MRP",
+      "measure_name": "Medication Reconciliation Post-Discharge",
+      "measure_domain": "Care_Transitions",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "Reconciliation within 30 days of acute discharge",
+      "actual_extracted_value": "Reconciled on 03/18/2026 (6 days post-discharge)",
+      "clinical_finding_summary": "Outpatient medication reconciliation performed by Dr. Mirren on 03/18/2026 following 03/12/2026 discharge.",
+      "standard_code_mapped": "CPT II 1159F",
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS MEASURE SUMMARY",
+        "verbatim_text": "TRC-MRP     Medication Reconciliation Post-Disch  CLOSED_MET   Reconciled 03/18/2026 (6d post-dc) [1159F]",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    {
+      "measure_id": "SPC",
+      "measure_name": "Statin Therapy for Patients with Cardiovascular Disease",
+      "measure_domain": "Cardiovascular_Health",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "High or moderate intensity statin prescribed for ASCVD",
+      "actual_extracted_value": "Atorvastatin 80 mg daily (High-Intensity)",
+      "clinical_finding_summary": "High-intensity Atorvastatin 80 mg prescribed post-STEMI.",
+      "standard_code_mapped": "RxNorm / High-Intensity Statin",
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS MEASURE SUMMARY",
+        "verbatim_text": "SPC         Statin Therapy for Patients with CVD  CLOSED_MET   Atorvastatin 80mg High-Intensity",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    {
+      "measure_id": "CBP",
+      "measure_name": "Controlling High Blood Pressure (<140/90 mmHg)",
+      "measure_domain": "Cardiovascular_Health",
+      "status": "CLOSED_MET",
+      "target_value_or_criteria": "< 140/90 mmHg",
+      "actual_extracted_value": "124/76 mmHg",
+      "clinical_finding_summary": "Most recent outpatient BP is 124/76 mmHg on 03/18/2026.",
+      "standard_code_mapped": "CPT II 3074F / 3078F",
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - HEDIS MEASURE SUMMARY",
+        "verbatim_text": "CBP         Controlling High Blood Pressure       CLOSED_MET   124/76 mmHg (03/18/2026) [3074F/3078F]",
+        "date_of_service": "2026-03-18"
+      }
+    },
+    {
+      "measure_id": "OMW",
+      "measure_name": "Osteoporosis Management in Patients with Fracture",
+      "measure_domain": "Bone_Health",
+      "status": "OPEN_GAP",
+      "target_value_or_criteria": "DEXA scan or osteoporosis prescription within 6 months of fracture",
+      "actual_extracted_value": "DEXA overdue following non-traumatic wrist fracture in 11/2025",
+      "clinical_finding_summary": "Patient sustained non-traumatic distal radius fracture in 11/2025; DEXA scan not yet completed.",
+      "standard_code_mapped": "CPT 77080 (DEXA gap)",
+      "provenance": {
+        "source_file": "chart_2_marcus_thorne.txt",
+        "section_or_page": "[PAGE 4 OF 4] - OPEN CARE GAPS & ACTION PLAN",
+        "verbatim_text": "1. OMW (Osteoporosis Management): Patient had non-traumatic distal radius fracture in 11/2025. Bone Mineral Density DEXA scan ordered to be completed within 60 days.",
+        "date_of_service": "2026-03-18"
+      }
+    }
+  ],
+  "care_gaps_summary": {
+    "total_measures_evaluated": 4,
+    "closed_gaps_count": 3,
+    "open_gaps_count": 1,
+    "excluded_count": 0,
+    "open_action_items": [
+      {
+        "measure_id": "OMW",
+        "gap_description": "Bone Mineral Density DEXA scan overdue post-fracture.",
+        "recommended_clinical_action": "Complete outpatient DEXA scan within 60 days to evaluate osteoporosis status.",
+        "target_completion_window": "Prior to 05/31/2026",
+        "priority_level": "High",
+        "provenance": {
+          "source_file": "chart_2_marcus_thorne.txt",
+          "section_or_page": "[PAGE 4 OF 4] - OPEN CARE GAPS & ACTION PLAN",
+          "verbatim_text": "1. OMW (Osteoporosis Management): Patient had non-traumatic distal radius fracture in 11/2025. Bone Mineral Density DEXA scan ordered to be completed within 60 days.",
+          "date_of_service": "2026-03-18"
+        }
+      }
+    ]
+  },
+  "extraction_metadata": {
+    "extractor_version": "2.0.0",
+    "extraction_timestamp_utc": "2026-08-15T19:22:00Z",
+    "referential_integrity_verified": true,
+    "provenance_accuracy_pct": 100.0,
+    "notes_or_warnings": []
+  }
+}

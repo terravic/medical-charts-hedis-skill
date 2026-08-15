@@ -1,0 +1,189 @@
+================================================================================
+ST. JUDE REGIONAL MEDICAL CENTER & HEART INSTITUTE
+Inpatient Records & Post-Discharge Transition of Care Packet
+Record ID: SJ-CARD-2026-44012 | Document Type: Inpatient Discharge & Outpatient TRC Encounter
+================================================================================
+
+[PAGE 1 OF 4]
+
+--------------------------------------------------------------------------------
+PATIENT DEMOGRAPHICS & IDENTIFIERS
+--------------------------------------------------------------------------------
+PATIENT NAME:        THORNE, MARCUS A.
+DATE OF BIRTH:       03/22/1948 (Age: 78)
+GENDER:              Male
+MEMBER ID:           MA-7731094-C
+MRN:                 MRN-1094773
+ACCOUNT NUMBER:      SJ-INP-88301
+COVERAGE PLAN:       Senior Care Medicare Advantage Dual-SNP (HMO D-SNP)
+DISCHARGE CARDIOLOGIST: Raymond Zhang, MD (NPI: 1883902145, Cardiology)
+PCP / OUTPATIENT MD:    Helen Mirren, MD (NPI: 1290384711, Internal Medicine)
+
+--------------------------------------------------------------------------------
+INPATIENT HOSPITAL DISCHARGE SUMMARY (ACUTE STEMI ADMISSION)
+--------------------------------------------------------------------------------
+ADMISSION DATE:      03/08/2026
+DISCHARGE DATE:      03/12/2026
+ADMISSION DIAGNOSIS: Acute ST-Elevation Myocardial Infarction (STEMI), Inferior Wall
+DISCHARGE DIAGNOSES:
+1. I21.19  - ST elevation myocardial infarction involving other coronary artery (Inferior STEMI)
+2. I25.10  - Atherosclerotic heart disease of native coronary artery with angina pectoris (ASCVD)
+3. I50.9   - Heart failure with preserved ejection fraction (HFpEF, LVEF 52%)
+4. I48.0   - Paroxysmal atrial fibrillation (CHA2DS2-VASc score = 4)
+5. M85.80  - Osteopenia, unspecified site (Historical T-score -2.1)
+6. I10     - Essential hypertension
+
+HOSPITAL COURSE & INTERVENTION SUMMARY:
+78-year-old male with known hypertension and hyperlipidemia presented to the Emergency
+Department on 03/08/2026 with acute substernal crushing chest pain radiating to left jaw.
+12-Lead ECG demonstrated 3mm ST-elevations in leads II, III, and aVF with reciprocal
+ST-depressions in leads I and aVL. Urgent cardiac catheterization performed on 03/08/2026:
+- Culprit Lesion: 95% thrombotic occlusion of mid-Right Coronary Artery (RCA).
+- Intervention: Successful balloon angioplasty and deployment of 3.5 x 24 mm Onyx
+  Drug-Eluting Stent (DES) to mid-RCA with 0% residual stenosis and TIMI-3 distal flow.
+- Non-culprit vessels: LAD 40% proximal stenosis, LCx 30% mid stenosis (medically managed).
+Post-procedure peak Troponin I reached 28.4 ng/mL. Patient transferred to CCU, remained
+hemodynamically stable. Started on dual antiplatelet therapy (DAPT) and High-Intensity
+Statin (Atorvastatin 80 mg daily). Discharged in stable condition on 03/12/2026.
+
+DISCHARGE VITAL SIGNS (Date: 03/12/2026 | Time: 10:00 AM):
+Blood Pressure: 122/74 mmHg (Sitting) | Heart Rate: 68 bpm (Sinus) | SpO2: 97% RA
+
+DISCHARGE MEDICATIONS PRESCRIBED:
+1. Atorvastatin Calcium 80 mg Oral Tablet - Take 1 tablet daily at bedtime (High Intensity)
+2. Ticagrelor (Brilinta) 90 mg Oral Tablet - Take 1 tablet twice daily
+3. Aspirin 81 mg Oral Tablet - Take 1 tablet once daily
+4. Metoprolol Succinate ER 50 mg Oral Tablet - Take 1 tablet once daily
+5. Apixaban (Eliquis) 5 mg Oral Tablet - Take 1 tablet twice daily (AFib stroke prevention)
+6. Furosemide 20 mg Oral Tablet - Take 1 tablet daily as needed for peripheral edema
+*Note*: Lisinopril held temporarily due to post-PCI acute kidney injury (creatinine 1.4).
+
+================================================================================
+[PAGE 2 OF 4]
+
+--------------------------------------------------------------------------------
+POST-DISCHARGE TRANSITION OF CARE (TRC) OUTPATIENT ENCOUNTER NOTE
+--------------------------------------------------------------------------------
+FACILITY: Oakridge Senior Health Center | Clinic Visit Date: 03/18/2026 (6 Days Post-Discharge)
+PROVIDER: Helen Mirren, MD (Attending Physician, Internal Medicine)
+
+TRANSITION OF CARE (TRC) & TIMELINE VERIFICATION:
+- Inpatient Discharge Date: 03/12/2026 from St. Jude Regional Medical Center.
+- Receipt of Inpatient Discharge Summary: Received & reviewed by Dr. Mirren on 03/13/2026 (1 day post-discharge - Meets TRC-2).
+- Post-Discharge Patient Engagement: In-person clinical office visit conducted on 03/18/2026 (6 days post-discharge - Meets TRC-3 within 14 days).
+
+POST-DISCHARGE MEDICATION RECONCILIATION (HEDIS TRC-MRP / MRP MEASURE):
+- Reconciliation Date: 03/18/2026 (Performed within 30 days of hospital discharge).
+- Reconciling Clinician: Helen Mirren, MD (Prescribing Physician).
+- Verification Table:
+
+Medication Name         Pre-Admit Regimen   Discharge Regimen      Reconciled Outpatient Plan
+---------------------------------------------------------------------------------------------
+Atorvastatin            20 mg daily         80 mg daily (High)     CONTINUE 80 mg daily (SPC Compliant)
+Ticagrelor (Brilinta)   None                90 mg BID              CONTINUE 90 mg BID x 12 months
+Aspirin                 81 mg daily         81 mg daily            CONTINUE 81 mg daily
+Metoprolol Succinate    25 mg daily         50 mg daily            CONTINUE 50 mg daily
+Apixaban (Eliquis)      5 mg BID            5 mg BID               CONTINUE 5 mg BID
+Lisinopril              20 mg daily         HELD (Post-PCI)        RESTART at low dose 5 mg daily
+Furosemide              None                20 mg daily PRN        CONTINUE 20 mg PRN edema
+---------------------------------------------------------------------------------------------
+*Medication Reconciliation Attestation*: "I have reviewed the discharge medication summary
+from St. Jude Hospital dated 03/12/2026 against Mr. Thorne's pre-admission outpatient list.
+Reconciled active list with patient and caregiver. DAPT duration and high-intensity statin
+adherence emphasized." - Helen Mirren, MD (CPT II 1159F).
+*Quality Measure Status*: CLOSED / MET for HEDIS TRC-MRP (100% compliant).
+
+VITAL SIGNS (Outpatient Encounter: 03/18/2026):
+Blood Pressure: 124/76 mmHg (Sitting, Right Arm) | Heart Rate: 66 bpm (Regular)
+Weight: 182.4 lbs | BMI: 27.2 kg/m2 | Pain Score: 0/10 (No chest or bodily pain)
+
+================================================================================
+[PAGE 3 OF 4]
+
+--------------------------------------------------------------------------------
+DIAGNOSTIC & CARDIAC SPECIALTY REPORTS
+--------------------------------------------------------------------------------
+
+1. TRANSTHORACIC ECHOCARDIOGRAM (TTE) REPORT:
+- Date of Service: 03/10/2026
+- Performing Cardiologist: Dr. Raymond Zhang, MD, FACC
+- Technical Quality: Excellent acoustic windows.
+- Measurements & Hemodynamics:
+  - Left Ventricular Ejection Fraction (LVEF): 52% (Preserved systolic function).
+  - Left Ventricle: Mild concentric left ventricular hypertrophy. Basal-to-mid inferior
+    wall hypokinesis consistent with recent inferior myocardial infarction.
+  - Left Atrium: Mildly dilated (Left atrial volume index = 36 mL/m2).
+  - Right Ventricle: Normal size and systolic function (TAPSE = 2.1 cm).
+  - Valvular Function: Mild mitral regurgitation, trivial aortic sclerosis. No stenosis.
+- Impression: LVEF 52% with regional inferior wall hypokinesis. Preserved overall EF.
+
+2. 12-LEAD ELECTROCARDIOGRAM (ECG / EKG):
+- Date of Service: 03/18/2026 (Outpatient Clinic)
+- Rate & Rhythm: Sinus rhythm at 66 bpm.
+- Intervals: PR: 168 ms | QRS: 92 ms | QTc: 432 ms.
+- Findings: Pathologic Q waves in leads III and aVF (Evolving inferior infarction).
+  ST segments now returned to baseline. No acute ischemia or ectopic beats.
+
+3. LABORATORY CHEMISTRY & CARDIAC BIOMARKERS (Specimen Date: 03/18/2026):
+- Serum Creatinine: 1.12 mg/dL (Baseline recovery; was 1.4 post-catheterization)
+- Estimated GFR (eGFR): 68.0 mL/min/1.73m2 (Normal)
+- Potassium: 4.3 mmol/L (Normal 3.5 - 5.1)
+- Sodium: 140 mmol/L
+- Total Cholesterol: 132 mg/dL
+- LDL Cholesterol: 58 mg/dL (Excellent reduction on Atorvastatin 80 mg daily)
+- HDL Cholesterol: 42 mg/dL
+- Triglycerides: 110 mg/dL
+
+================================================================================
+[PAGE 4 OF 4]
+
+--------------------------------------------------------------------------------
+CARE FOR OLDER ADULTS (COA) & PREVENTIVE QUALITY AUDIT
+--------------------------------------------------------------------------------
+
+1. ADVANCE CARE PLANNING (COA-ACP) (Date of Service: 03/18/2026):
+- Discussion Conducted By: Dr. Helen Mirren, MD with patient and spouse (Evelyn Thorne).
+- Documentation: Medical Orders for Life-Sustaining Treatment (MOLST) form updated post-MI.
+- Preferences: Patient elects DNR / DNI in the event of terminal cardiac arrest with
+  irreversible brain damage; desires full medical management for treatable acute events.
+- CPT II Quality Code: 1158F (Advance care planning discussed and documented).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-ACP.
+
+2. FUNCTIONAL STATUS ASSESSMENT (COA-FSA) (Date of Service: 03/18/2026):
+- ADL Evaluation: Independent in all 6 core ADLs (eating, bathing, toileting, dressing).
+- Mobility & Fall Risk: Morse Fall Score = 30 (Moderate Risk). Uses single-point cane
+  for distance walking outdoors. Timed Up and Go (TUG) = 11.2 seconds.
+- Cognitive Status: Normal mental status, alert and oriented x 4.
+- CPT II Quality Code: 1170F (Functional status assessed).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-FSA.
+
+3. PAIN ASSESSMENT (COA-PA) (Date of Service: 03/18/2026):
+- Numeric Rating Scale: 0 / 10. Patient confirms complete resolution of angina.
+- CPT II Quality Code: 1126F (Pain assessment conducted, no pain reported).
+- Quality Measure Status: CLOSED / MET for HEDIS COA-PA.
+
+--------------------------------------------------------------------------------
+HEDIS & CMS STAR RATINGS MEASURE RECONCILIATION SUMMARY
+--------------------------------------------------------------------------------
+Measure ID  Measure Description                   Status       Documented Finding
+---------------------------------------------------------------------------------------------
+TRC-MRP     Medication Reconciliation Post-Disch  CLOSED_MET   Reconciled 03/18/2026 (6d post-dc) [1159F]
+SPC         Statin Therapy for Patients with CVD  CLOSED_MET   Atorvastatin 80mg High-Intensity
+CBP         Controlling High Blood Pressure       CLOSED_MET   124/76 mmHg (03/18/2026) [3074F/3078F]
+COA-ACP     Advance Care Planning                 CLOSED_MET   MOLST updated post-MI [1158F]
+COA-FSA     Functional Status Assessment          CLOSED_MET   ADL & Fall risk assessed [1170F]
+COA-PA      Pain Assessment                       CLOSED_MET   Pain score 0/10 documented [1126F]
+COL         Colorectal Cancer Screening           CLOSED_MET   Cologuard FIT-DNA Neg (09/14/2024)
+OMW         Osteoporosis Mgmt Post-Fracture       OPEN_GAP     DEXA overdue following wrist fracture
+FLU/PNEUM   Adult Immunizations (AIS-E)           OPEN_GAP     Pneumococcal Conjugate (PCV20) overdue
+---------------------------------------------------------------------------------------------
+
+OPEN CARE GAPS & ACTION PLAN:
+1. OMW (Osteoporosis Management): Patient had non-traumatic distal radius fracture in
+   11/2025. Bone Mineral Density DEXA scan ordered to be completed within 60 days.
+2. AIS-E (Immunizations): Administered Prevnar-20 (PCV20) pneumococcal conjugate vaccine
+   today in clinic (03/18/2026). Gap closed on 03/18/2026.
+
+Provider Signature:
+Helen Mirren, MD | NPI: 1290384711 | Signed: 03/18/2026 03:45 PM EST
+================================================================================
