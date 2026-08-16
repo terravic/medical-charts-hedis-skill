@@ -2,6 +2,10 @@
 
 An enterprise-grade agent skill and clinical evaluation framework for extracting **Healthcare Effectiveness Data and Information Set (HEDIS)**, **Quality Rating System (QRS)**, and **CMS Star Ratings** clinical quality measures, laboratory flowsheets, vital signs, and open care gaps from unstructured and semi-structured electronic health records (EHRs), narrative progress notes, and PDF medical continuity charts.
 
+<p align="center">
+  <img src="assets/clinical_skill_action.jpg" alt="Clinical Chart HEDIS Quality Measures Extractor in Action" width="100%">
+</p>
+
 ---
 
 ## Table of Contents
@@ -53,6 +57,8 @@ medical-charts-hedis-skill/
 ├── SKILL.md                              # Core Agent Skill definition, instructions & invariants
 ├── README.md                             # Comprehensive project documentation
 ├── LICENSE                               # Apache License Version 2.0
+├── assets/
+│   └── clinical_skill_action.jpg         # Visual workflow diagram and dashboard preview
 ├── schemas/
 │   └── hedis_extraction_schema.json      # Formal JSON Schema for extraction payloads
 ├── references/
