@@ -147,7 +147,7 @@
       "raw_result_string": "1.12 mg/dL",
       "unit": "mg/dL",
       "reference_range": "0.50 - 1.10",
-      "abnormal_flag": "Normal",
+      "abnormal_flag": "High",
       "provenance": {
         "source_file": "chart_2_marcus_thorne.txt",
         "section_or_page": "[PAGE 3 OF 4] - LABORATORY CHEMISTRY",

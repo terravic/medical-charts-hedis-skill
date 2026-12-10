@@ -329,7 +329,7 @@
       "screened": true,
       "tool_name": "PHQ-9",
       "score": 4.0,
-      "score_interpretation": "Minimal",
+      "score_interpretation": "Negative",
       "follow_up_plan_documented": true,
       "hedis_dsf_compliant": true,
       "provenance": {

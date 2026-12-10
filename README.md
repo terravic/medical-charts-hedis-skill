@@ -20,8 +20,7 @@ An enterprise-grade agent skill and clinical evaluation framework for extracting
 - [Testing & Validation Guide](#testing--validation-guide)
   - [1. Running the Automated Python Test Suite](#1-running-the-automated-python-test-suite)
   - [2. Using the Referential Integrity & Schema CLI Validator](#2-using-the-referential-integrity--schema-cli-validator)
-  - [3. Interactive Agent Testing via `agentapi`](#3-interactive-agent-testing-via-agentapi)
-  - [4. End-to-End Extraction Pipeline via Python](#4-end-to-end-extraction-pipeline-via-python)
+  - [3. End-to-End Extraction Pipeline via Python](#3-end-to-end-extraction-pipeline-via-python)
 - [Sample Clinical Test Cases & Synthetic Data Notice](#sample-clinical-test-cases--synthetic-data-notice)
 - [Compliance & Standards Reference](#compliance--standards-reference)
 - [License](#license)
@@ -67,7 +66,7 @@ medical-charts-hedis-skill/
 │   └── validate_extraction.py            # Standalone CLI validation & referential integrity script
 ├── tests/
 │   ├── __init__.py
-│   └── test_hedis_skill.py               # Unit & integration test suite (12 test cases)
+│   └── test_hedis_skill.py               # Unit, integration & adversarial validator test suite
 └── test_charts/
     ├── chart_1_eleanor_vance.pdf         # Patient 1: Type 2 Diabetes, HTN, Preventive (PDF)
     ├── chart_1_eleanor_vance.txt         # Patient 1: Text format
@@ -162,7 +161,7 @@ For detailed clinical specifications and code sets, see [references/hedis_measur
 | | **COA-FSA** | Functional Status Assessment | Documented assessment of ADLs, IADLs, cognition, or mobility |
 | | **COA-PA** | Pain Assessment | Standardized pain evaluation (0–10 scale or documented absence) |
 | **Care Transitions** | **TRC-MRP** | Post-Discharge Med Rec | Medication reconciliation within **30 days** of acute inpatient discharge |
-| **Musculoskeletal** | **OMW** | Osteoporosis Management | Bone mineral density test (DEXA) or Rx for osteoporosis drug within 6 months of fracture |
+| **Bone Health** | **OMW** | Osteoporosis Management | Bone mineral density test (DEXA) or Rx for osteoporosis drug within 6 months of fracture |
 | **Behavioral & Social** | **DSF / CDF** | Depression Screening & Follow-Up | Standardized screening (PHQ-9/PHQ-2) with follow-up plan if positive |
 | | **SNS-E** | Social Need Screening & Intervention | Screening for food, housing, transportation insecurity (ICD-10 Z59.x) |
 | | **AIS-E** | Adult Immunization Status | Influenza, Td/Tdap, Zoster, and Pneumococcal vaccination compliance |
@@ -202,6 +201,7 @@ Every extraction produces a structured JSON document conforming to [schemas/hedi
     },
     "total_pages": 4
   },
+  "clinical_encounters": [...],
   "vital_signs": [...],
   "laboratory_results": [...],
   "diagnostic_screenings": [...],
@@ -258,10 +258,11 @@ python3 -m unittest discover tests
 ```
 
 #### What the test suite verifies:
-- **12 automated test cases** across all three clinical chart datasets.
+- Automated positive test cases across all three clinical chart datasets (including PDF parity checks) plus negative/adversarial validator tests.
+- Full JSON Schema validation against `schemas/hedis_extraction_schema.json`.
 - Character-for-character **referential integrity** of all verbatim quotes against raw chart text.
-- ISO `YYYY-MM-DD` date validation across all service and birth dates.
-- Care gap mathematical accounting (`total == closed + open + excluded`).
+- Strict calendar ISO `YYYY-MM-DD` date validation across all service and birth dates.
+- Care gap mathematical accounting (`total == closed + open + excluded`) and measure-list reconciliation.
 - Domain-specific clinical rule execution (e.g. HbA1c control thresholds, repeat sitting BP logic, 30-day post-discharge med rec windows).
 
 ---
@@ -289,34 +290,25 @@ python3 scripts/validate_extraction.py \
 
 ---
 
-### 3. Interactive Agent Testing via `agentapi`
-
-You can drive the extraction skill via the terminal or automation scripts using the `agentapi` CLI:
-
-```bash
-agentapi new-conversation "Analyze test_charts/chart_1_eleanor_vance.pdf according to SKILL.md and generate a validated extraction JSON conforming to schemas/hedis_extraction_schema.json"
-```
-
----
-
-### 4. End-to-End Extraction Pipeline via Python
+### 3. End-to-End Extraction Pipeline via Python
 
 To automate extraction from raw charts using Gemini / Vertex AI and validate the results:
 
 ```python
 import json
 import subprocess
+import sys
 from google import genai
 from google.genai import types
 
 # 1. Load skill instructions, schema, and chart
-with open("SKILL.md", "r") as f:
+with open("SKILL.md", "r", encoding="utf-8") as f:
     skill_instructions = f.read()
 
-with open("schemas/hedis_extraction_schema.json", "r") as f:
+with open("schemas/hedis_extraction_schema.json", "r", encoding="utf-8") as f:
     schema = json.load(f)
 
-with open("test_charts/chart_1_eleanor_vance.txt", "r") as f:
+with open("test_charts/chart_1_eleanor_vance.txt", "r", encoding="utf-8") as f:
     chart_text = f.read()
 
 # 2. Call Gemini model
@@ -335,21 +327,33 @@ response = client.models.generate_content(
     contents=prompt,
     config=types.GenerateContentConfig(
         response_mime_type="application/json",
+        response_schema=schema,
     ),
 )
 
 # 3. Save extracted output
 output_path = "test_charts/output_test.json"
-with open(output_path, "w") as f:
+with open(output_path, "w", encoding="utf-8") as f:
     f.write(response.text)
 
 # 4. Verify referential integrity with the validator script
-result = subprocess.run([
-    "python3", "scripts/validate_extraction.py",
-    output_path, "test_charts/chart_1_eleanor_vance.txt"
-], capture_output=True, text=True)
+result = subprocess.run(
+    [
+        sys.executable,
+        "scripts/validate_extraction.py",
+        output_path,
+        "test_charts/chart_1_eleanor_vance.txt",
+    ],
+    capture_output=True,
+    text=True,
+    encoding="utf-8",
+    errors="replace",
+    check=False,
+)
 
 print(result.stdout)
+if result.returncode != 0:
+    raise SystemExit(f"Validation failed (exit {result.returncode}):\n{result.stderr}")
 ```
 
 ---
@@ -363,8 +367,8 @@ print(result.stdout)
 | Dataset | Patient | Clinical Scenario | Key Measures Tested |
 | :--- | :--- | :--- | :--- |
 | [chart_1_eleanor_vance.pdf](test_charts/chart_1_eleanor_vance.pdf) | Eleanor Vance (71F) | Annual Wellness Visit with Type 2 Diabetes & Hypertension | • `GSD`: HbA1c 6.8% (`CLOSED_MET`)<br>• `CBP`: Repeat BP 126/76 (`CLOSED_MET`)<br>• `KED`: Missing uACR (`OPEN_GAP`)<br>• `BCS` & `COL`: Mammogram & Colonoscopy (`CLOSED_MET`) |
-| [chart_2_marcus_thorne.pdf](test_charts/chart_2_marcus_thorne.pdf) | Marcus Thorne (78M) | Post-Discharge Follow-up (Acute NSTEMI & Femoral Neck Fracture) | • `TRC-MRP`: Med Rec completed on Day 8 (`CLOSED_MET`)<br>• `SPC`: Atorvastatin 80 mg (`CLOSED_MET`)<br>• `OMW`: DEXA / Osteoporosis Rx pending (`OPEN_GAP`) |
-| [chart_3_beatrice_soto.pdf](test_charts/chart_3_beatrice_soto.pdf) | Beatrice Soto (62F) | Comprehensive Well-Woman Exam & Social Determinants of Health | • `COL`, `BCS`, `CCS`: Full Preventive Screenings (`CLOSED_MET`)<br>• `SNS-E`: Food Insecurity identified & referred (`CLOSED_MET`)<br>• `DSF`: PHQ-9 negative (`CLOSED_MET`) |
+| [chart_2_marcus_thorne.pdf](test_charts/chart_2_marcus_thorne.pdf) | Marcus Thorne (78M) | Post-Discharge Follow-up (Acute STEMI & Distal Radius Fracture) | • `TRC-MRP`: Med Rec completed on Day 6 (`CLOSED_MET`)<br>• `SPC`: Atorvastatin 80 mg (`CLOSED_MET`)<br>• `OMW`: DEXA / Osteoporosis Rx pending (`OPEN_GAP`) |
+| [chart_3_beatrice_soto.pdf](test_charts/chart_3_beatrice_soto.pdf) | Beatrice Soto (62F) | Comprehensive Well-Woman Exam & Social Determinants of Health | • `COL`, `BCS`, `CCS`: Full Preventive Screenings (`CLOSED_MET`)<br>• `SNS-E`: Transportation barrier identified & referred (`CLOSED_MET`)<br>• `DSF`: PHQ-9 negative (`CLOSED_MET`) |
 
 ---
 

@@ -12,9 +12,9 @@ This reference guide provides clinical definitions, standard coding systems (LOI
 - **Target Population**: Patients 18–75 years of age with Type 1 or Type 2 Diabetes Mellitus.
 - **Numerator Criteria**:
   - Most recent HbA1c level performed during the measurement year.
-  - **Good Control**: HbA1c < 8.0% (CPT II `3044F`).
+  - **Good Control**: HbA1c < 8.0% (CPT II `3044F` for < 7.0%, `3051F` for 7.0%–7.9%).
   - **Poor Control**: HbA1c > 9.0% (CPT II `3046F`) or missing/not performed.
-  - **Intermediate Control**: HbA1c 8.0%–9.0% (CPT II `3045F`).
+  - **Intermediate Control**: HbA1c 8.0%–9.0% (CPT II `3052F`).
 - **Standard Codes**:
   - LOINC: `4548-4` (Hemoglobin A1c/Hemoglobin.total in Blood), `17856-6`, `4549-2`, `96595-4`.
   - CPT Category I: `83036`, `83037`.

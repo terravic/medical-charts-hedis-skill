@@ -10,7 +10,7 @@ description: >-
 
 An enterprise-grade agent skill for extracting Healthcare Effectiveness Data and Information Set (HEDIS), Quality Rating System (QRS), and CMS Star Ratings clinical quality measures, laboratory metrics, vital signs, and open care gaps from unstructured and semi-structured medical charts.
 
-This skill is engineered for use in Gemini Enterprise, Antigravity Agent Harness, Jetski, and multi-agent clinical chart review pipelines.
+This skill is engineered for use in Gemini Enterprise and multi-agent clinical chart review pipelines.
 
 --------------------------------------------------------------------------------
 
@@ -45,7 +45,7 @@ When analyzing medical records (whether narrative clinical progress notes, disch
   - **Metric**: Hemoglobin A1c (LOINC: `4548-4`, `17856-6`).
   - **Rule**: Extract the complete longitudinal trajectory; identify the *most recent* reading in the measurement year.
   - **Thresholds**:
-    - Good Control: `< 8.0%` (CPT II `3044F`).
+    - Good Control: `< 8.0%` (CPT II `3044F` for `< 7.0%`, `3051F` for `7.0% - 7.9%`).
     - Intermediate Control: `8.0% - 9.0%` (CPT II `3052F`).
     - Poor Control: `> 9.0%` (CPT II `3046F`).
 - **Kidney Health Evaluation for Patients with Diabetes (KED)**:
@@ -189,6 +189,28 @@ All extractions must conform to `schemas/hedis_extraction_schema.json`. Example 
     },
     "total_pages": 4
   },
+  "clinical_encounters": [
+    {
+      "encounter_id": "ENC-2026-0330",
+      "date_of_service": "2026-03-30",
+      "encounter_type": "Annual_Wellness_Visit",
+      "attending_provider": "Sarah Jenkins, MD",
+      "chief_complaint_or_reason": "Annual Comprehensive Wellness Visit and chronic disease management",
+      "diagnoses": [
+        {
+          "icd10_code": "E11.22",
+          "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease",
+          "clinical_status": "Active"
+        }
+      ],
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 1 - CLINICAL PROGRESS NOTE",
+        "verbatim_text": "Patient presents for her scheduled Annual Comprehensive Wellness Visit and chronic disease management.",
+        "date_of_service": "2026-03-30"
+      }
+    }
+  ],
   "vital_signs": [
     {
       "measurement_name": "Blood_Pressure",
@@ -231,6 +253,110 @@ All extractions must conform to `schemas/hedis_extraction_schema.json`. Example 
       }
     }
   ],
+  "diagnostic_screenings": [],
+  "medications_and_reconciliation": {
+    "active_medications": [
+      {
+        "medication_name": "Atorvastatin Calcium",
+        "dosage": "20 mg",
+        "frequency": "Once daily at bedtime",
+        "provenance": {
+          "source_file": "chart_1_eleanor_vance.pdf",
+          "section_or_page": "Page 1 - ACTIVE MEDICATIONS REVIEWED",
+          "verbatim_text": "4. Atorvastatin Calcium 20 mg Oral Tablet - Take 1 tablet by mouth at bedtime",
+          "date_of_service": "2026-03-30"
+        }
+      }
+    ],
+    "post_discharge_medication_reconciliation": {
+      "performed": false,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 1 - ACTIVE MEDICATIONS REVIEWED",
+        "verbatim_text": "Complete medication regimen reconciled and reviewed with patient by Dr. Sarah Jenkins, MD on 03/30/2026.",
+        "date_of_service": "2026-03-30"
+      }
+    },
+    "statin_therapy_assessment": {
+      "statin_prescribed": true,
+      "medication_name": "Atorvastatin Calcium 20 mg",
+      "intensity_level": "Moderate",
+      "indication": "Diabetes_Mellitus",
+      "hedis_spc_supd_compliant": true,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 1 - ACTIVE MEDICATIONS REVIEWED",
+        "verbatim_text": "4. Atorvastatin Calcium 20 mg Oral Tablet - Take 1 tablet by mouth at bedtime",
+        "date_of_service": "2026-03-30"
+      }
+    }
+  },
+  "assessments_and_care_planning": {
+    "advance_care_planning": {
+      "documented": true,
+      "date_of_service": "2026-03-30",
+      "cpt_category_ii_code": "1157F",
+      "hedis_coa_acp_compliant": true,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 4 - BEHAVIORAL HEALTH & CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1157F (Advance care planning document in medical record).",
+        "date_of_service": "2026-03-30"
+      }
+    },
+    "functional_status_assessment": {
+      "documented": true,
+      "date_of_service": "2026-03-30",
+      "cpt_category_ii_code": "1170F",
+      "hedis_coa_fsa_compliant": true,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 4 - BEHAVIORAL HEALTH & CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1170F (Functional status assessed).",
+        "date_of_service": "2026-03-30"
+      }
+    },
+    "pain_assessment": {
+      "documented": true,
+      "date_of_service": "2026-03-30",
+      "pain_score": "0/10",
+      "cpt_category_ii_code": "1126F",
+      "hedis_coa_pa_compliant": true,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 4 - BEHAVIORAL HEALTH & CARE FOR OLDER ADULTS",
+        "verbatim_text": "CPT II Quality Code: 1126F (Pain assessment conducted, no pain documented).",
+        "date_of_service": "2026-03-30"
+      }
+    },
+    "depression_screening": {
+      "screened": true,
+      "tool_name": "PHQ-9",
+      "score": 4.0,
+      "score_interpretation": "Negative",
+      "follow_up_plan_documented": true,
+      "hedis_dsf_compliant": true,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 4 - BEHAVIORAL HEALTH & CARE FOR OLDER ADULTS",
+        "verbatim_text": "Total Score: 4 out of 27 (Interpretation: Minimal / In Remission)",
+        "date_of_service": "2026-03-30"
+      }
+    },
+    "social_determinants_of_health": {
+      "screened": false,
+      "domains_evaluated": [],
+      "unmet_needs_identified": [],
+      "interventions_referred": [],
+      "hedis_sns_e_compliant": false,
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 1 - CLINICAL PROGRESS NOTE",
+        "verbatim_text": "Patient presents for her scheduled Annual Comprehensive Wellness Visit and chronic disease management.",
+        "date_of_service": "2026-03-30"
+      }
+    }
+  },
   "hedis_quality_measures": [
     {
       "measure_id": "GSD",
@@ -247,12 +373,28 @@ All extractions must conform to `schemas/hedis_extraction_schema.json`. Example 
         "verbatim_text": "A1C-wb (Hemoglobin A1c) | 6.8 | % | 4.8 - 5.6 | H | Specimen: 03/30/2026",
         "date_of_service": "2026-03-30"
       }
+    },
+    {
+      "measure_id": "KED",
+      "measure_name": "Kidney Health Evaluation for Patients with Diabetes",
+      "measure_domain": "Diabetes_Care",
+      "status": "OPEN_GAP",
+      "target_value_or_criteria": "eGFR AND uACR completed in measurement year",
+      "actual_extracted_value": "eGFR 52.0 done; uACR pending",
+      "clinical_finding_summary": "eGFR completed on 03/30/2026; quantitative uACR overdue for 2026.",
+      "standard_code_mapped": "LOINC 33914-3 / LOINC 14959-1",
+      "provenance": {
+        "source_file": "chart_1_eleanor_vance.pdf",
+        "section_or_page": "Page 3 - QUALITY REGISTRY & CARE GAPS",
+        "verbatim_text": "KED - Kidney Health Evaluation: OPEN GAP. eGFR completed (52 ml/min/1.73m2), uACR pending/not completed in 2026.",
+        "date_of_service": "2026-03-30"
+      }
     }
   ],
   "care_gaps_summary": {
-    "total_measures_evaluated": 8,
-    "closed_gaps_count": 6,
-    "open_gaps_count": 2,
+    "total_measures_evaluated": 2,
+    "closed_gaps_count": 1,
+    "open_gaps_count": 1,
     "excluded_count": 0,
     "open_action_items": [
       {
