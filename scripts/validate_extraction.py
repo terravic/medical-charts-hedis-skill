@@ -10,6 +10,7 @@ Checks:
 """
 
 import argparse
+from collections import Counter
 from datetime import date
 import json
 import os
@@ -23,7 +24,38 @@ DEFAULT_SCHEMA_PATH = os.path.join(
 )
 
 _ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ISO_DATE_HINT = "(must be valid calendar YYYY-MM-DD)"
 _DATE_FIELDS = ("date_of_service", "reconciliation_date", "discharge_date")
+_PROVENANCE_TEXT_FIELDS = ("source_file", "section_or_page")
+_SNIPPET_MAX_LEN = 60
+_CARE_GAP_COUNT_SPECS = (
+    ("total_measures_evaluated", None),
+    ("closed_gaps_count", None),
+    ("open_gaps_count", None),
+    ("excluded_count", None),
+    ("not_applicable_count", 0),
+)
+_CARE_GAP_STATUS_FIELDS = (
+    ("closed_gaps_count", "CLOSED_MET", "closed"),
+    ("open_gaps_count", "OPEN_GAP", "open"),
+    ("excluded_count", "EXCLUDED", "excluded"),
+    ("not_applicable_count", "NOT_APPLICABLE", "not_applicable"),
+)
+
+
+class _SourceText:
+    """Exact-first source matcher that normalizes whitespace lazily on first miss."""
+
+    def __init__(self, raw):
+        self.raw = raw
+        self._normalized = None
+
+    def contains(self, snippet):
+        if snippet in self.raw:
+            return True
+        if self._normalized is None:
+            self._normalized = " ".join(self.raw.split())
+        return " ".join(snippet.split()) in self._normalized
 
 
 def _safe_print(text, stream=None):
@@ -82,18 +114,23 @@ def _matches_type(value, expected_type):
     return False
 
 
-def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
-    """Validate a JSON value against a Draft-07 schema dict and return error strings."""
-    root = schema if root_schema is None else root_schema
-    errors = []
+def _anchor_pattern(pattern):
+    # Replace trailing '$' with '\Z' so Python regex never accepts trailing newlines.
+    if pattern.endswith("$") and not pattern.endswith(r"\$"):
+        return pattern[:-1] + r"\Z"
+    return pattern
 
+
+def _validate_node(instance, schema, root, path, errors):
     if not isinstance(schema, dict):
-        return [f"[{path}] Invalid schema definition (expected object)"]
+        errors.append(f"[{path}] Invalid schema definition (expected object)")
+        return
 
     if "$ref" in schema:
         resolved = _resolve_ref(schema["$ref"], root)
         if resolved is None:
-            return [f"[{path}] Unresolvable schema $ref: '{schema['$ref']}'"]
+            errors.append(f"[{path}] Unresolvable schema $ref: '{schema['$ref']}'")
+            return
         schema = resolved
 
     expected_type = schema.get("type")
@@ -104,7 +141,7 @@ def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
                 f"[{path}] Schema type mismatch: expected {expected_type}, "
                 f"got {type(instance).__name__}"
             )
-            return errors
+            return
 
     if "enum" in schema and instance not in schema["enum"]:
         errors.append(
@@ -118,50 +155,53 @@ def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
                 f"[{path}] Schema minLength violation: length {len(instance)} < {min_length}"
             )
         pattern = schema.get("pattern")
-        if isinstance(pattern, str):
-            # Replace trailing '$' with '\Z' so Python regex never accepts trailing newlines.
-            anchored = pattern[:-1] + r"\Z" if pattern.endswith("$") and not pattern.endswith(r"\$") else pattern
-            if re.search(anchored, instance) is None:
-                errors.append(
-                    f"[{path}] Schema pattern violation: {instance!r} does not match {pattern!r}"
-                )
-
-    if _is_strict_number(instance):
+        if isinstance(pattern, str) and re.search(_anchor_pattern(pattern), instance) is None:
+            errors.append(
+                f"[{path}] Schema pattern violation: {instance!r} does not match {pattern!r}"
+            )
+    elif _is_strict_number(instance):
         minimum = schema.get("minimum")
         if minimum is not None and instance < minimum:
             errors.append(f"[{path}] Schema minimum violation: {instance} < {minimum}")
         maximum = schema.get("maximum")
         if maximum is not None and instance > maximum:
             errors.append(f"[{path}] Schema maximum violation: {instance} > {maximum}")
-
-    if isinstance(instance, dict):
+    elif isinstance(instance, dict):
         for req_key in schema.get("required", []):
             if req_key not in instance:
                 errors.append(f"[{path}] Missing required schema property: '{req_key}'")
-        properties = schema.get("properties", {})
-        if isinstance(properties, dict):
-            for key, prop_schema in properties.items():
-                if key in instance:
-                    errors.extend(
-                        validate_against_schema(
-                            instance[key], prop_schema, root, f"{path}.{key}"
-                        )
-                    )
-
+        properties = schema.get("properties")
+        if not isinstance(properties, dict):
+            return
+        for key, prop_schema in properties.items():
+            if key not in instance:
+                continue
+            _validate_node(instance[key], prop_schema, root, f"{path}.{key}", errors)
     elif isinstance(instance, list):
         item_schema = schema.get("items")
-        if isinstance(item_schema, dict):
-            for idx, item in enumerate(instance):
-                errors.extend(
-                    validate_against_schema(item, item_schema, root, f"{path}[{idx}]")
-                )
+        if not isinstance(item_schema, dict):
+            return
+        for idx, item in enumerate(instance):
+            _validate_node(item, item_schema, root, f"{path}[{idx}]", errors)
 
+
+def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
+    """Validate a JSON value against a Draft-07 schema dict and return error strings."""
+    root = schema if root_schema is None else root_schema
+    errors = []
+    _validate_node(instance, schema, root, path, errors)
     return errors
 
 
-def _load_json_file(path, label):
+def _validate_file_path(path, label):
     if not isinstance(path, (str, os.PathLike)) or not str(path).strip():
-        _safe_print(f"ERROR: Invalid {label} path: must be a non-empty file path.", stream=sys.stderr)
+        _safe_print(f"ERROR: Invalid {label}: must be a non-empty file path.", stream=sys.stderr)
+        return False
+    return True
+
+
+def _load_json_file(path, label):
+    if not _validate_file_path(path, f"{label} path"):
         return None
     try:
         with open(path, "r", encoding="utf-8-sig") as f:
@@ -179,11 +219,9 @@ def _load_json_file(path, label):
 
 
 def _load_source_text(source_chart_path):
-    if not isinstance(source_chart_path, (str, os.PathLike)) or not str(source_chart_path).strip():
-        _safe_print("ERROR: Invalid source_chart_path: must be a non-empty file path.", stream=sys.stderr)
+    if not _validate_file_path(source_chart_path, "source_chart_path"):
         return None
-    path_str = str(source_chart_path)
-    if path_str.lower().endswith(".pdf"):
+    if str(source_chart_path).lower().endswith(".pdf"):
         _safe_print(
             f"ERROR: Source chart '{source_chart_path}' is a binary PDF file. "
             "Extract UTF-8 text first (e.g., via pdftotext or a .txt chart) before validating.",
@@ -191,52 +229,51 @@ def _load_source_text(source_chart_path):
         )
         return None
     try:
-        with open(source_chart_path, "r", encoding="utf-8-sig") as f:
-            source_text = f.read()
+        with open(source_chart_path, "rb") as f:
+            head = f.read(8)
+            if head.startswith((b"%PDF-", b"\xef\xbb\xbf%PDF-")):
+                _safe_print(
+                    f"ERROR: Source chart '{source_chart_path}' contains binary PDF data. "
+                    "Provide extracted UTF-8 text instead.",
+                    stream=sys.stderr,
+                )
+                return None
+            raw_bytes = head + f.read()
+        source_text = raw_bytes.decode("utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
         _safe_print(
             f"ERROR: Failed to read UTF-8 source chart text '{source_chart_path}': {exc}",
             stream=sys.stderr,
         )
         return None
-    if source_text.startswith("%PDF-"):
-        _safe_print(
-            f"ERROR: Source chart '{source_chart_path}' contains binary PDF data. "
-            "Provide extracted UTF-8 text instead.",
-            stream=sys.stderr,
-        )
-        return None
+    if "\r" in source_text:
+        source_text = source_text.replace("\r\n", "\n").replace("\r", "\n")
     return source_text
 
 
-def _check_patient_isolation(data, source_text, norm_source, errors):
-    prof = data.get("patient_profile")
-    if not isinstance(prof, dict):
-        errors.append("patient_profile must be a JSON object")
-        return
+def _check_patient_isolation(extraction, source):
+    errors = []
+    profile = extraction.get("patient_profile")
+    if not isinstance(profile, dict):
+        return ["patient_profile must be a JSON object"]
 
-    name = prof.get("verbatim_name")
-    if not isinstance(name, str) or not " ".join(name.split()):
+    name = profile.get("verbatim_name")
+    if not isinstance(name, str) or not name.strip():
         errors.append("Missing or empty patient_profile.verbatim_name")
-    else:
-        norm_name = " ".join(name.split())
-        if name not in source_text and norm_name not in norm_source:
-            errors.append(
-                f"Context Isolation Violation: patient_profile.verbatim_name '{name}' "
-                "not found in source document"
-            )
-
-    dob = prof.get("date_of_birth")
-    if not is_valid_iso_date(dob):
+    elif not source.contains(name):
         errors.append(
-            f"Invalid patient_profile.date_of_birth: {dob!r} (must be valid calendar YYYY-MM-DD)"
+            f"Context Isolation Violation: patient_profile.verbatim_name '{name}' "
+            "not found in source document"
         )
-        return
 
-    verbatim_dob = prof.get("verbatim_dob")
-    if isinstance(verbatim_dob, str) and " ".join(verbatim_dob.split()):
-        norm_vdob = " ".join(verbatim_dob.split())
-        if verbatim_dob not in source_text and norm_vdob not in norm_source:
+    dob = profile.get("date_of_birth")
+    if not is_valid_iso_date(dob):
+        errors.append(f"Invalid patient_profile.date_of_birth: {dob!r} {_ISO_DATE_HINT}")
+        return errors
+
+    verbatim_dob = profile.get("verbatim_dob")
+    if isinstance(verbatim_dob, str) and verbatim_dob.strip():
+        if not source.contains(verbatim_dob):
             errors.append(
                 f"Context Isolation Violation: patient_profile.verbatim_dob '{verbatim_dob}' "
                 "not found in source document"
@@ -244,58 +281,57 @@ def _check_patient_isolation(data, source_text, norm_source, errors):
     else:
         parsed = date.fromisoformat(dob)
         us_dob = f"{parsed.month:02d}/{parsed.day:02d}/{parsed.year:04d}"
-        if dob not in norm_source and us_dob not in norm_source:
+        if dob not in source.raw and us_dob not in source.raw:
             errors.append(
                 f"Context Isolation Violation: patient_profile.date_of_birth '{dob}' "
                 "not found in source document"
             )
 
+    return errors
 
-def _check_care_gaps(data, errors):
-    cg = data.get("care_gaps_summary")
-    if not isinstance(cg, dict):
-        errors.append("care_gaps_summary must be a JSON object")
-        return
 
-    required_counts = (
-        "total_measures_evaluated",
-        "closed_gaps_count",
-        "open_gaps_count",
-        "excluded_count",
-    )
+def _check_document_metadata_dates(extraction):
+    doc_meta = extraction.get("document_metadata")
+    if not isinstance(doc_meta, dict):
+        return []
+    dates_found = doc_meta.get("dates_of_service_found")
+    if not isinstance(dates_found, list):
+        return []
+    return [
+        f"[ROOT.document_metadata.dates_of_service_found[{idx}]] "
+        f"Invalid ISO date: {value!r} {_ISO_DATE_HINT}"
+        for idx, value in enumerate(dates_found)
+        if not is_valid_iso_date(value)
+    ]
+
+
+def _check_care_gaps(extraction):
+    summary = extraction.get("care_gaps_summary")
+    if not isinstance(summary, dict):
+        return ["care_gaps_summary must be a JSON object"]
+
+    errors = []
     counts = {}
-    for field in required_counts:
-        val = cg.get(field)
+    for field, default in _CARE_GAP_COUNT_SPECS:
+        val = summary.get(field, default)
         if not _is_strict_int(val) or val < 0:
             errors.append(
                 f"care_gaps_summary.{field} must be a non-negative integer, got {val!r}"
             )
-            return
+            return errors
         counts[field] = val
 
-    not_applicable = cg.get("not_applicable_count", 0)
-    if not _is_strict_int(not_applicable) or not_applicable < 0:
-        errors.append(
-            f"care_gaps_summary.not_applicable_count must be a non-negative integer, "
-            f"got {not_applicable!r}"
-        )
-        return
-
-    expected_total = (
-        counts["closed_gaps_count"]
-        + counts["open_gaps_count"]
-        + counts["excluded_count"]
-        + not_applicable
-    )
+    not_applicable = counts["not_applicable_count"]
+    expected_total = sum(counts[field] for field, _, _ in _CARE_GAP_STATUS_FIELDS)
     if counts["total_measures_evaluated"] != expected_total:
+        na_suffix = f" + not_applicable ({not_applicable})" if not_applicable else ""
         errors.append(
             f"Care Gap counts mismatch: total ({counts['total_measures_evaluated']}) != "
             f"closed ({counts['closed_gaps_count']}) + open ({counts['open_gaps_count']}) + "
-            f"excluded ({counts['excluded_count']})"
-            + (f" + not_applicable ({not_applicable})" if not_applicable else "")
+            f"excluded ({counts['excluded_count']}){na_suffix}"
         )
 
-    open_items = cg.get("open_action_items")
+    open_items = summary.get("open_action_items")
     if not isinstance(open_items, list):
         errors.append("care_gaps_summary.open_action_items must be a JSON array")
     elif len(open_items) != counts["open_gaps_count"]:
@@ -304,145 +340,91 @@ def _check_care_gaps(data, errors):
             f"open_gaps_count ({counts['open_gaps_count']})"
         )
 
-    measures = data.get("hedis_quality_measures")
-    if isinstance(measures, list):
-        status_counts = {"CLOSED_MET": 0, "OPEN_GAP": 0, "EXCLUDED": 0, "NOT_APPLICABLE": 0}
-        for measure in measures:
-            if isinstance(measure, dict) and measure.get("status") in status_counts:
-                status_counts[measure["status"]] += 1
+    measures = extraction.get("hedis_quality_measures")
+    if not isinstance(measures, list):
+        return errors
 
-        if counts["total_measures_evaluated"] != len(measures):
+    status_counts = Counter(
+        measure.get("status") for measure in measures if isinstance(measure, dict)
+    )
+    if counts["total_measures_evaluated"] != len(measures):
+        errors.append(
+            f"Care Gap measure count mismatch: total_measures_evaluated "
+            f"({counts['total_measures_evaluated']}) != len(hedis_quality_measures) ({len(measures)})"
+        )
+    for field, status, label in _CARE_GAP_STATUS_FIELDS:
+        if counts[field] != status_counts[status]:
             errors.append(
-                f"Care Gap measure count mismatch: total_measures_evaluated "
-                f"({counts['total_measures_evaluated']}) != len(hedis_quality_measures) ({len(measures)})"
+                f"Care Gap {label} count mismatch: {field} ({counts[field]}) "
+                f"!= {status} measures ({status_counts[status]})"
             )
-        if counts["closed_gaps_count"] != status_counts["CLOSED_MET"]:
+    return errors
+
+
+def _validate_provenance_entry(prov, context_name, source, errors, verbatim_checks):
+    if not isinstance(prov, dict):
+        errors.append(
+            f"[{context_name}] provenance must be a JSON object, got {type(prov).__name__}"
+        )
+        return
+
+    for req_text_key in _PROVENANCE_TEXT_FIELDS:
+        val = prov.get(req_text_key)
+        if not isinstance(val, str) or not val.strip():
             errors.append(
-                f"Care Gap closed count mismatch: closed_gaps_count ({counts['closed_gaps_count']}) "
-                f"!= CLOSED_MET measures ({status_counts['CLOSED_MET']})"
-            )
-        if counts["open_gaps_count"] != status_counts["OPEN_GAP"]:
-            errors.append(
-                f"Care Gap open count mismatch: open_gaps_count ({counts['open_gaps_count']}) "
-                f"!= OPEN_GAP measures ({status_counts['OPEN_GAP']})"
-            )
-        if counts["excluded_count"] != status_counts["EXCLUDED"]:
-            errors.append(
-                f"Care Gap excluded count mismatch: excluded_count ({counts['excluded_count']}) "
-                f"!= EXCLUDED measures ({status_counts['EXCLUDED']})"
-            )
-        if not_applicable != status_counts["NOT_APPLICABLE"]:
-            errors.append(
-                f"Care Gap not_applicable count mismatch: not_applicable_count ({not_applicable}) "
-                f"!= NOT_APPLICABLE measures ({status_counts['NOT_APPLICABLE']})"
+                f"[{context_name}] Missing or whitespace-only {req_text_key} in provenance"
             )
 
+    date_of_service = prov.get("date_of_service")
+    if not is_valid_iso_date(date_of_service):
+        errors.append(
+            f"[{context_name}] Invalid date_of_service: {date_of_service!r} {_ISO_DATE_HINT}"
+        )
 
-def validate_extraction(json_path, source_chart_path, schema_path=None):
-    resolved_schema = DEFAULT_SCHEMA_PATH if schema_path is None else schema_path
-    schema = _load_json_file(resolved_schema, "schema")
-    if schema is None:
-        return False
+    verbatim_text = prov.get("verbatim_text")
+    if not isinstance(verbatim_text, str) or not verbatim_text.strip():
+        errors.append(f"[{context_name}] Missing or whitespace-only verbatim_text in provenance")
+        return
 
-    data = _load_json_file(json_path, "extraction JSON")
-    if data is None:
-        return False
+    snippet = verbatim_text[:_SNIPPET_MAX_LEN]
+    if len(verbatim_text) > _SNIPPET_MAX_LEN:
+        snippet += "..."
 
-    source_text = _load_source_text(source_chart_path)
-    if source_text is None:
-        return False
+    if source.contains(verbatim_text):
+        verbatim_checks.append((context_name, True, snippet))
+    else:
+        errors.append(
+            f"[{context_name}] Referential Integrity Violation! "
+            f'verbatim_text not found in source: "{verbatim_text}"'
+        )
+        verbatim_checks.append((context_name, False, snippet))
 
-    norm_source = " ".join(source_text.split())
 
-    _safe_print("=" * 80)
-    _safe_print(f"VALIDATING EXTRACTION: {os.path.basename(str(json_path))}")
-    _safe_print(f"SOURCE DOCUMENT:       {os.path.basename(str(source_chart_path))}")
-    _safe_print("=" * 80)
-
-    errors = validate_against_schema(data, schema)
-    warnings = []
-    verbatim_checks = []
-
-    def walk(obj, context_name):
-        if isinstance(obj, dict):
-            for date_key in _DATE_FIELDS:
-                if date_key in obj and not is_valid_iso_date(obj[date_key]):
-                    errors.append(
-                        f"[{context_name}.{date_key}] Invalid ISO date: {obj[date_key]!r} "
-                        "(must be valid calendar YYYY-MM-DD)"
-                    )
-
-            if "provenance" in obj:
-                prov = obj["provenance"]
-                if not isinstance(prov, dict):
-                    errors.append(
-                        f"[{context_name}] provenance must be a JSON object, "
-                        f"got {type(prov).__name__}"
-                    )
-                else:
-                    for req_text_key in ("source_file", "section_or_page"):
-                        val = prov.get(req_text_key)
-                        if not isinstance(val, str) or not " ".join(val.split()):
-                            errors.append(
-                                f"[{context_name}] Missing or whitespace-only "
-                                f"{req_text_key} in provenance"
-                            )
-
-                    dos = prov.get("date_of_service")
-                    if not is_valid_iso_date(dos):
-                        errors.append(
-                            f"[{context_name}] Invalid date_of_service: {dos!r} "
-                            "(must be valid calendar YYYY-MM-DD)"
-                        )
-
-                    verb = prov.get("verbatim_text")
-                    norm_verb = " ".join(verb.split()) if isinstance(verb, str) else ""
-                    if not norm_verb:
-                        errors.append(
-                            f"[{context_name}] Missing or whitespace-only verbatim_text in provenance"
-                        )
-                    else:
-                        snippet = verb[:60] + ("..." if len(verb) > 60 else "")
-                        if verb in source_text or norm_verb in norm_source:
-                            verbatim_checks.append((context_name, True, snippet))
-                        else:
-                            errors.append(
-                                f"[{context_name}] Referential Integrity Violation! "
-                                f'verbatim_text not found in source: "{verb}"'
-                            )
-                            verbatim_checks.append((context_name, False, snippet))
-
-            for key, val in obj.items():
-                if key == "provenance":
-                    continue
-                walk(val, f"{context_name}.{key}")
-
-        elif isinstance(obj, list):
-            for idx, item in enumerate(obj):
-                walk(item, f"{context_name}[{idx}]")
-
-    # 1. Patient Profile & Context Isolation
-    _check_patient_isolation(data, source_text, norm_source, errors)
-
-    # 2. Document metadata dates
-    doc_meta = data.get("document_metadata")
-    if isinstance(doc_meta, dict) and isinstance(doc_meta.get("dates_of_service_found"), list):
-        for idx, d in enumerate(doc_meta["dates_of_service_found"]):
-            if not is_valid_iso_date(d):
+def _walk_provenances_and_dates(obj, context_name, source, errors, verbatim_checks):
+    if isinstance(obj, dict):
+        for date_key in _DATE_FIELDS:
+            if date_key in obj and not is_valid_iso_date(obj[date_key]):
                 errors.append(
-                    f"[ROOT.document_metadata.dates_of_service_found[{idx}]] "
-                    f"Invalid ISO date: {d!r} (must be valid calendar YYYY-MM-DD)"
+                    f"[{context_name}.{date_key}] Invalid ISO date: {obj[date_key]!r} "
+                    f"{_ISO_DATE_HINT}"
                 )
 
-    # 3. Recursive Provenance & Date Checks
-    walk(data, "ROOT")
-    if not verbatim_checks:
-        errors.append("No provenance entries found to verify")
+        if "provenance" in obj:
+            _validate_provenance_entry(
+                obj["provenance"], context_name, source, errors, verbatim_checks
+            )
 
-    # 4. Care Gap Math & Measure Reconciliation
-    _check_care_gaps(data, errors)
+        for key, val in obj.items():
+            # Provenance was validated above; recursing would double-report its date_of_service.
+            if key == "provenance":
+                continue
+            _walk_provenances_and_dates(val, f"{context_name}.{key}", source, errors, verbatim_checks)
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            _walk_provenances_and_dates(item, f"{context_name}[{idx}]", source, errors, verbatim_checks)
 
-    # Output Summary
+
+def _print_audit_report(verbatim_checks, errors):
     _safe_print(f"\nPROVENANCE VERIFICATION RESULTS ({len(verbatim_checks)} verified snippets):")
     passed_snippets = sum(1 for _, ok, _ in verbatim_checks if ok)
     for ctx, ok, snip in verbatim_checks:
@@ -454,21 +436,49 @@ def validate_extraction(json_path, source_chart_path, schema_path=None):
     _safe_print(f"  - Total Verbatim Quotes Checked: {len(verbatim_checks)}")
     _safe_print(f"  - Provenance Accuracy:          {accuracy:.1f}%")
     _safe_print(f"  - Total Validation Errors:      {len(errors)}")
-    _safe_print(f"  - Total Validation Warnings:    {len(warnings)}")
-
-    if warnings:
-        _safe_print("\nWARNINGS:")
-        for w in warnings:
-            _safe_print(f"  [WARN] {w}")
 
     if errors:
         _safe_print("\nERRORS FOUND:")
-        for e in errors:
-            _safe_print(f"  [ERROR] {e}")
-        return False
+        for err in errors:
+            _safe_print(f"  [ERROR] {err}")
+        return
 
     _safe_print("\n[OK] ALL REFERENTIAL INTEGRITY AND SCHEMA CHECKS PASSED WITH 100% FIDELITY.")
-    return True
+
+
+def validate_extraction(json_path, source_chart_path, schema_path=None):
+    resolved_schema = DEFAULT_SCHEMA_PATH if schema_path is None else schema_path
+    schema = _load_json_file(resolved_schema, "schema")
+    if schema is None:
+        return False
+
+    extraction = _load_json_file(json_path, "extraction JSON")
+    if extraction is None:
+        return False
+
+    raw_source = _load_source_text(source_chart_path)
+    if raw_source is None:
+        return False
+
+    source = _SourceText(raw_source)
+
+    _safe_print("=" * 80)
+    _safe_print(f"VALIDATING EXTRACTION: {os.path.basename(str(json_path))}")
+    _safe_print(f"SOURCE DOCUMENT:       {os.path.basename(str(source_chart_path))}")
+    _safe_print("=" * 80)
+
+    errors = validate_against_schema(extraction, schema)
+    errors.extend(_check_patient_isolation(extraction, source))
+    errors.extend(_check_document_metadata_dates(extraction))
+
+    verbatim_checks = []
+    _walk_provenances_and_dates(extraction, "ROOT", source, errors, verbatim_checks)
+    if not verbatim_checks:
+        errors.append("No provenance entries found to verify")
+
+    errors.extend(_check_care_gaps(extraction))
+    _print_audit_report(verbatim_checks, errors)
+    return not errors
 
 
 def main(argv=None):
