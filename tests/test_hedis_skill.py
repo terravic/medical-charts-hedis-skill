@@ -535,6 +535,19 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
 
         self.assertFalse(self._validate_chart1_mutation(set_bad_enum))
 
+    def test_non_finite_json_constants_rejected(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(json_constant=token):
+                raw = json.dumps(self.chart1_data).replace("100.0", token, 1)
+                self.assertFalse(self._validate_temp_json(raw))
+
+        for bad_float in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(api_float=bad_float):
+                mutated = copy.deepcopy(self.chart1_data)
+                mutated["extraction_metadata"]["provenance_accuracy_pct"] = bad_float
+                errors = validator.validate_against_schema(mutated, _default_schema())
+                self.assertTrue(errors, f"Expected schema error for {bad_float!r}")
+
     def test_cli_rejects_extra_unexpected_args(self):
         result = self._run_cli(self.chart1_json, self.chart1_txt, "unexpected_extra_arg")
         self.assertNotEqual(result.returncode, 0)

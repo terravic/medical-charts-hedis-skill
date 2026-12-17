@@ -13,6 +13,7 @@ import argparse
 from collections import Counter
 from datetime import date
 import json
+import math
 import os
 import re
 import sys
@@ -82,7 +83,11 @@ def _is_strict_int(value):
 
 
 def _is_strict_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
 
 
 def _resolve_ref(ref, root_schema):
@@ -200,12 +205,16 @@ def _validate_file_path(path, label):
     return True
 
 
+def _reject_json_constant(token):
+    raise json.JSONDecodeError(f"Non-standard JSON constant {token!r} is not allowed", token, 0)
+
+
 def _load_json_file(path, label):
     if not _validate_file_path(path, f"{label} path"):
         return None
     try:
         with open(path, "r", encoding="utf-8-sig") as f:
-            payload = json.load(f)
+            payload = json.load(f, parse_constant=_reject_json_constant)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         _safe_print(f"ERROR: Failed to load {label} '{path}': {exc}", stream=sys.stderr)
         return None
