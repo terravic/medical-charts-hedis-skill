@@ -262,7 +262,7 @@ python3 -m unittest discover tests
 - Full JSON Schema validation against `schemas/hedis_extraction_schema.json`.
 - Character-for-character **referential integrity** of all verbatim quotes against raw chart text.
 - Strict calendar ISO `YYYY-MM-DD` date validation across all service and birth dates.
-- Care gap mathematical accounting (`total == closed + open + excluded`) and measure-list reconciliation.
+- Care gap mathematical accounting (`total == closed + open + excluded (+ not_applicable)`) and measure-list reconciliation.
 - Domain-specific clinical rule execution (e.g. HbA1c control thresholds, repeat sitting BP logic, 30-day post-discharge med rec windows).
 
 ---
@@ -292,7 +292,7 @@ python3 scripts/validate_extraction.py \
 
 ### 3. End-to-End Extraction Pipeline via Python
 
-To automate extraction from raw charts using Gemini / Vertex AI and validate the results:
+To automate extraction from raw charts using the Gemini platform and validate the results:
 
 ```python
 import json

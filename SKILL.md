@@ -446,4 +446,4 @@ Before finalizing an extraction report:
 2. [ ] **Patient Integrity**: All extracted elements belong strictly to the target patient.
 3. [ ] **Dates**: All dates are in `YYYY-MM-DD` ISO format.
 4. [ ] **Schema Conformance**: JSON validates against `schemas/hedis_extraction_schema.json`.
-5. [ ] **Care Gap Math**: `total_measures_evaluated = closed_gaps_count + open_gaps_count + excluded_count`.
+5. [ ] **Care Gap Math**: `total_measures_evaluated = closed_gaps_count + open_gaps_count + excluded_count (+ not_applicable_count)`.

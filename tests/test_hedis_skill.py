@@ -11,6 +11,7 @@ Runs automated verification on:
 """
 
 import copy
+from datetime import date
 from functools import lru_cache
 import json
 import os
@@ -73,7 +74,18 @@ def _clean_subprocess_env(**overrides):
     """Build a minimal, isolated environment so ambient shell vars never leak into CLI tests."""
     env = {
         key: os.environ[key]
-        for key in ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "HOME")
+        for key in (
+            "PATH",
+            "PATHEXT",
+            "COMSPEC",
+            "SYSTEMROOT",
+            "WINDIR",
+            "TEMP",
+            "TMP",
+            "HOME",
+            "USERPROFILE",
+            "PYTHONDONTWRITEBYTECODE",
+        )
         if key in os.environ
     }
     env.update(overrides)
@@ -96,6 +108,7 @@ def _extract_pdf_pages(pdf_path):
             text=True,
             encoding="utf-8",
             errors="replace",
+            timeout=30,
         )
         return [p for p in output.split("\x0c") if p.strip()]
     return None
@@ -337,6 +350,7 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
             encoding="utf-8",
             errors="replace",
             env=env if env is not None else _clean_subprocess_env(),
+            timeout=30,
             check=False,
         )
 
@@ -389,18 +403,23 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
                 self.assertNotIn("UnicodeEncodeError", fail_result.stderr)
 
     def test_invalid_schema_path_fails_closed(self):
+        missing_schema = self._tmpdir / "nonexistent_schema.json"
         self.assertFalse(
             validator.validate_extraction(
                 str(self.chart1_json),
                 str(self.chart1_txt),
-                schema_path="/nonexistent/schema.json",
+                schema_path=str(missing_schema),
             )
         )
         result = self._run_cli(
-            self.chart1_json, self.chart1_txt, "--schema", "/nonexistent/schema.json"
+            self.chart1_json, self.chart1_txt, "--schema", missing_schema
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("Failed to load schema", result.stderr)
+
+        empty_override = self._run_cli(self.chart1_json, self.chart1_txt, "--schema", "")
+        self.assertEqual(empty_override.returncode, 1)
+        self.assertIn("Invalid schema path", empty_override.stderr)
 
     def test_whitespace_only_verbatim_text_rejected(self):
         def set_whitespace_quote(doc):
@@ -494,7 +513,7 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
         self.assertNotIn("Traceback", pdf_result.stderr)
         self.assertIn("PDF", pdf_result.stderr)
 
-        missing_result = self._run_cli(self.chart1_json, "/nonexistent/chart.txt")
+        missing_result = self._run_cli(self.chart1_json, self._tmpdir / "nonexistent_chart.txt")
         self.assertEqual(missing_result.returncode, 1)
         self.assertNotIn("Traceback", missing_result.stderr)
 
@@ -561,6 +580,134 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
         self.assertEqual(schema_errors, [], "\n".join(schema_errors))
         care_gap_errors = validator._check_care_gaps(example_data)
         self.assertEqual(care_gap_errors, [], "\n".join(care_gap_errors))
+
+    def test_unhashable_measure_status_fails_without_crash(self):
+        for bad_status in (["CLOSED_MET"], {"value": "CLOSED_MET"}):
+            with self.subTest(bad_status=bad_status):
+                def set_bad_status(doc, value=bad_status):
+                    doc["hedis_quality_measures"][0]["status"] = value
+
+                self.assertFalse(self._validate_chart1_mutation(set_bad_status))
+
+    def test_nul_byte_paths_and_deeply_nested_json_fail_cleanly(self):
+        self.assertFalse(validator.validate_extraction("bad\x00.json", str(self.chart1_txt)))
+        self.assertFalse(validator.validate_extraction(str(self.chart1_json), "bad\x00.txt"))
+        self.assertFalse(
+            validator.validate_extraction(
+                str(self.chart1_json), str(self.chart1_txt), schema_path="bad\x00.json"
+            )
+        )
+
+        depth = 1500
+        deep_json = '{"a":' * depth + "1" + "}" * depth
+        self.assertFalse(self._validate_temp_json(deep_json))
+
+    def test_schema_validator_edge_cases_and_malformed_custom_schemas(self):
+        # JSON Schema enum must not conflate Python bool and int (True == 1, False == 0).
+        self.assertTrue(validator.validate_against_schema(True, {"enum": [0, 1]}))
+        self.assertTrue(validator.validate_against_schema(1, {"enum": [True, False]}))
+        self.assertEqual(validator.validate_against_schema(1, {"enum": [0, 1]}), [])
+
+        # Pattern \d must match ASCII digits only (ECMA-262 / ISO parity).
+        date_schema = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
+        for unicode_date in ("\u0662\u0660\u0662\u0666-\u0660\u0663-\u0663\u0660", "\uff12\uff10\uff12\uff16-\uff10\uff13-\uff13\uff10"):
+            self.assertTrue(
+                validator.validate_against_schema(unicode_date, date_schema),
+                f"Expected ASCII digit enforcement for {unicode_date!r}",
+            )
+
+        # Even preceding backslashes before '$' still form an end-of-string anchor.
+        backslash_schema = {"type": "string", "pattern": r"^abc\\$"}
+        self.assertEqual(validator.validate_against_schema("abc\\", backslash_schema), [])
+        self.assertTrue(validator.validate_against_schema("abc\\\n", backslash_schema))
+
+        # Chained $ref resolves; cyclic $ref and malformed schema keywords fail closed.
+        chained_schema = {
+            "definitions": {
+                "Target": {"type": "string", "minLength": 2},
+                "Alias": {"$ref": "#/definitions/Target"},
+            },
+            "$ref": "#/definitions/Alias",
+        }
+        self.assertEqual(validator.validate_against_schema("ok", chained_schema), [])
+        self.assertTrue(validator.validate_against_schema("x", chained_schema))
+
+        cyclic_schema = {
+            "definitions": {"Loop": {"$ref": "#/definitions/Loop"}},
+            "$ref": "#/definitions/Loop",
+        }
+        self.assertTrue(validator.validate_against_schema("x", cyclic_schema))
+
+        for bad_instance, bad_schema in (
+            ("x", {"pattern": "[unclosed"}),
+            ("x", {"enum": 123}),
+            ("x", {"minLength": True}),
+            (5, {"minimum": "0", "maximum": "10"}),
+            ({"a": 1}, {"required": 123}),
+        ):
+            with self.subTest(bad_schema=bad_schema):
+                self.assertTrue(validator.validate_against_schema(bad_instance, bad_schema))
+
+    def test_patient_isolation_verbatim_dob_spoofing_and_empty_override_rejected(self):
+        # Empty/whitespace explicit verbatim_dob must fail closed instead of falling back.
+        for bad_v_dob in ("", "   "):
+            with self.subTest(empty_verbatim_dob=bad_v_dob):
+                def set_empty_vdob(doc, value=bad_v_dob):
+                    doc["patient_profile"]["verbatim_dob"] = value
+
+                self.assertFalse(self._validate_chart1_mutation(set_empty_vdob))
+
+        # Spoofed verbatim_dob (chart text that does not match date_of_birth) must be rejected.
+        def spoof_dob_mismatch(doc):
+            doc["patient_profile"]["date_of_birth"] = "1948-03-22"
+            doc["patient_profile"]["verbatim_dob"] = "11/14/1954"
+
+        def spoof_dob_non_date(doc):
+            doc["patient_profile"]["date_of_birth"] = "1999-01-01"
+            doc["patient_profile"]["verbatim_dob"] = "Female"
+
+        self.assertFalse(self._validate_chart1_mutation(spoof_dob_mismatch))
+        self.assertFalse(self._validate_chart1_mutation(spoof_dob_non_date))
+
+        # Valid alternate DOB formats match expected date (locale-independent).
+        expected = date(1954, 11, 14)
+        for valid_fmt in ("11/14/1954", "1954-11-14", "14/11/1954", "Nov 14, 1954", "14-Nov-1954"):
+            self.assertTrue(validator._verbatim_dob_matches_date(valid_fmt, expected))
+        self.assertFalse(validator._verbatim_dob_matches_date("03/30/2026", expected))
+
+    def test_schema_date_pattern_parity_for_optional_date_fields(self):
+        mutations = (
+            ("reconciliation_date", lambda d: d["medications_and_reconciliation"]["post_discharge_medication_reconciliation"].__setitem__("reconciliation_date", "03/30/2026")),
+            ("discharge_date", lambda d: d["medications_and_reconciliation"]["post_discharge_medication_reconciliation"].__setitem__("discharge_date", "bad-date")),
+            ("acp_date_of_service", lambda d: d["assessments_and_care_planning"]["advance_care_planning"].__setitem__("date_of_service", "03/30/2026")),
+            ("fsa_date_of_service", lambda d: d["assessments_and_care_planning"]["functional_status_assessment"].__setitem__("date_of_service", "2026/03/30")),
+            ("pain_date_of_service", lambda d: d["assessments_and_care_planning"]["pain_assessment"].__setitem__("date_of_service", "")),
+            ("empty_verbatim_dob", lambda d: d["patient_profile"].__setitem__("verbatim_dob", "")),
+        )
+        for label, mutator in mutations:
+            with self.subTest(field=label):
+                doc = copy.deepcopy(self.chart1_data)
+                mutator(doc)
+                errors = validator.validate_against_schema(doc, _default_schema())
+                self.assertTrue(errors, f"Expected schema error for {label}")
+
+    def test_audit_report_accuracy_counts_invalid_or_empty_provenance(self):
+        mutated = copy.deepcopy(self.chart1_data)
+        mutated["vital_signs"][0]["provenance"]["verbatim_text"] = "   "
+        path = self._write_temp_json(mutated)
+        result = self._run_cli(path, self.chart1_txt)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Total Verbatim Quotes Checked: 24", result.stdout)
+        self.assertNotIn("Provenance Accuracy:          100.0%", result.stdout)
+
+        only_bad_prov = {
+            "patient_profile": self.chart1_data["patient_profile"],
+            "clinical_encounters": [{"provenance": {"verbatim_text": ""}}],
+        }
+        bad_path = self._write_temp_json(only_bad_prov)
+        bad_result = self._run_cli(bad_path, self.chart1_txt)
+        self.assertEqual(bad_result.returncode, 1)
+        self.assertNotIn("No provenance entries found to verify", bad_result.stdout)
 
 
 if __name__ == "__main__":

@@ -24,8 +24,34 @@ DEFAULT_SCHEMA_PATH = os.path.join(
     "hedis_extraction_schema.json",
 )
 
-_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 _ISO_DATE_HINT = "(must be valid calendar YYYY-MM-DD)"
+_MONTH_NAMES = {
+    "jan": 1, "january": 1,
+    "feb": 2, "february": 2,
+    "mar": 3, "march": 3,
+    "apr": 4, "april": 4,
+    "may": 5,
+    "jun": 6, "june": 6,
+    "jul": 7, "july": 7,
+    "aug": 8, "august": 8,
+    "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10,
+    "nov": 11, "november": 11,
+    "dec": 12, "december": 12,
+}
+_DOB_YMD_RE = re.compile(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", re.ASCII)
+_DOB_DMY_OR_MDY_RE = re.compile(r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})", re.ASCII)
+_DOB_COMPACT_RE = re.compile(r"(\d{8})", re.ASCII)
+_DOB_MONTH_FIRST_RE = re.compile(
+    r"([A-Za-z]+)\.?\s*[- ]?\s*(\d{1,2}),?\s*[- ]?\s*(\d{2}|\d{4})", re.ASCII
+)
+_DOB_DAY_FIRST_RE = re.compile(
+    r"(\d{1,2})\s*[- ]?\s*([A-Za-z]+)\.?,?\s*[- ]?\s*(\d{2}|\d{4})", re.ASCII
+)
+_DOB_YEAR_FIRST_MONTH_RE = re.compile(
+    r"(\d{4})\s*[- ]?\s*([A-Za-z]+)\.?\s*[- ]?\s*(\d{1,2})", re.ASCII
+)
 _DATE_FIELDS = ("date_of_service", "reconciliation_date", "discharge_date")
 _PROVENANCE_TEXT_FIELDS = ("source_file", "section_or_page")
 _SNIPPET_MAX_LEN = 60
@@ -52,6 +78,8 @@ class _SourceText:
         self._normalized = None
 
     def contains(self, snippet):
+        if not isinstance(snippet, str) or not snippet.strip():
+            return False
         if snippet in self.raw:
             return True
         if self._normalized is None:
@@ -91,14 +119,30 @@ def _is_strict_number(value):
 
 
 def _resolve_ref(ref, root_schema):
-    if not isinstance(ref, str) or not ref.startswith("#/"):
+    if not isinstance(ref, str):
+        return None
+    if ref == "#":
+        return root_schema if isinstance(root_schema, dict) else None
+    if not ref.startswith("#/"):
         return None
     node = root_schema
-    for part in ref[2:].split("/"):
+    for raw_part in ref[2:].split("/"):
+        part = raw_part.replace("~1", "/").replace("~0", "~")
         if not isinstance(node, dict) or part not in node:
             return None
         node = node[part]
     return node if isinstance(node, dict) else None
+
+
+def _json_equal(a, b):
+    """Compare JSON values strictly without Python's bool/int equality (True == 1)."""
+    if isinstance(a, bool) != isinstance(b, bool):
+        return False
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    return a == b
 
 
 def _matches_type(value, expected_type):
@@ -120,74 +164,121 @@ def _matches_type(value, expected_type):
 
 
 def _anchor_pattern(pattern):
-    # Replace trailing '$' with '\Z' so Python regex never accepts trailing newlines.
-    if pattern.endswith("$") and not pattern.endswith(r"\$"):
-        return pattern[:-1] + r"\Z"
+    # Replace unescaped trailing '$' with '\Z' so Python regex never accepts trailing newlines.
+    if pattern.endswith("$"):
+        backslashes = len(pattern) - 1 - len(pattern[:-1].rstrip("\\"))
+        if backslashes % 2 == 0:
+            return pattern[:-1] + r"\Z"
     return pattern
 
 
-def _validate_node(instance, schema, root, path, errors):
-    if not isinstance(schema, dict):
-        errors.append(f"[{path}] Invalid schema definition (expected object)")
-        return
+def _validate_node(root_instance, root_schema_node, root, root_path, errors):
+    stack = [(root_instance, root_schema_node, root_path)]
+    while stack:
+        instance, schema, path = stack.pop()
+        if not isinstance(schema, dict):
+            errors.append(f"[{path}] Invalid schema definition (expected object)")
+            continue
 
-    if "$ref" in schema:
-        resolved = _resolve_ref(schema["$ref"], root)
-        if resolved is None:
-            errors.append(f"[{path}] Unresolvable schema $ref: '{schema['$ref']}'")
-            return
-        schema = resolved
+        seen_refs = set()
+        ref_failed = False
+        while "$ref" in schema:
+            ref = schema["$ref"]
+            if not isinstance(ref, str) or ref in seen_refs:
+                errors.append(f"[{path}] Cyclic or invalid schema $ref: {ref!r}")
+                ref_failed = True
+                break
+            seen_refs.add(ref)
+            resolved = _resolve_ref(ref, root)
+            if resolved is None:
+                errors.append(f"[{path}] Unresolvable schema $ref: '{ref}'")
+                ref_failed = True
+                break
+            schema = resolved
+        if ref_failed:
+            continue
 
-    expected_type = schema.get("type")
-    if expected_type is not None:
-        allowed = expected_type if isinstance(expected_type, list) else [expected_type]
-        if not any(_matches_type(instance, t) for t in allowed):
-            errors.append(
-                f"[{path}] Schema type mismatch: expected {expected_type}, "
-                f"got {type(instance).__name__}"
-            )
-            return
-
-    if "enum" in schema and instance not in schema["enum"]:
-        errors.append(
-            f"[{path}] Schema enum violation: {instance!r} not in {schema['enum']}"
-        )
-
-    if isinstance(instance, str):
-        min_length = schema.get("minLength")
-        if isinstance(min_length, int) and len(instance) < min_length:
-            errors.append(
-                f"[{path}] Schema minLength violation: length {len(instance)} < {min_length}"
-            )
-        pattern = schema.get("pattern")
-        if isinstance(pattern, str) and re.search(_anchor_pattern(pattern), instance) is None:
-            errors.append(
-                f"[{path}] Schema pattern violation: {instance!r} does not match {pattern!r}"
-            )
-    elif _is_strict_number(instance):
-        minimum = schema.get("minimum")
-        if minimum is not None and instance < minimum:
-            errors.append(f"[{path}] Schema minimum violation: {instance} < {minimum}")
-        maximum = schema.get("maximum")
-        if maximum is not None and instance > maximum:
-            errors.append(f"[{path}] Schema maximum violation: {instance} > {maximum}")
-    elif isinstance(instance, dict):
-        for req_key in schema.get("required", []):
-            if req_key not in instance:
-                errors.append(f"[{path}] Missing required schema property: '{req_key}'")
-        properties = schema.get("properties")
-        if not isinstance(properties, dict):
-            return
-        for key, prop_schema in properties.items():
-            if key not in instance:
+        expected_type = schema.get("type")
+        if expected_type is not None:
+            allowed = expected_type if isinstance(expected_type, list) else [expected_type]
+            if not any(_matches_type(instance, t) for t in allowed):
+                errors.append(
+                    f"[{path}] Schema type mismatch: expected {expected_type}, "
+                    f"got {type(instance).__name__}"
+                )
                 continue
-            _validate_node(instance[key], prop_schema, root, f"{path}.{key}", errors)
-    elif isinstance(instance, list):
-        item_schema = schema.get("items")
-        if not isinstance(item_schema, dict):
-            return
-        for idx, item in enumerate(instance):
-            _validate_node(item, item_schema, root, f"{path}[{idx}]", errors)
+
+        if "enum" in schema:
+            enum_values = schema["enum"]
+            if not isinstance(enum_values, list):
+                errors.append(f"[{path}] Invalid schema enum definition (expected array)")
+            elif not any(_json_equal(instance, allowed) for allowed in enum_values):
+                errors.append(
+                    f"[{path}] Schema enum violation: {instance!r} not in {enum_values}"
+                )
+
+        if isinstance(instance, str):
+            if "minLength" in schema:
+                min_length = schema["minLength"]
+                if not _is_strict_int(min_length) or min_length < 0:
+                    errors.append(f"[{path}] Invalid schema minLength definition: {min_length!r}")
+                elif len(instance) < min_length:
+                    errors.append(
+                        f"[{path}] Schema minLength violation: length {len(instance)} < {min_length}"
+                    )
+            if "pattern" in schema:
+                pattern = schema["pattern"]
+                if not isinstance(pattern, str):
+                    errors.append(f"[{path}] Invalid schema pattern definition: {pattern!r}")
+                else:
+                    try:
+                        matched = re.search(_anchor_pattern(pattern), instance, re.ASCII)
+                    except re.error as exc:
+                        errors.append(f"[{path}] Invalid schema pattern {pattern!r}: {exc}")
+                    else:
+                        if matched is None:
+                            errors.append(
+                                f"[{path}] Schema pattern violation: {instance!r} does not match {pattern!r}"
+                            )
+        elif _is_strict_number(instance):
+            if "minimum" in schema:
+                minimum = schema["minimum"]
+                if not _is_strict_number(minimum):
+                    errors.append(f"[{path}] Invalid schema minimum definition: {minimum!r}")
+                elif instance < minimum:
+                    errors.append(f"[{path}] Schema minimum violation: {instance} < {minimum}")
+            if "maximum" in schema:
+                maximum = schema["maximum"]
+                if not _is_strict_number(maximum):
+                    errors.append(f"[{path}] Invalid schema maximum definition: {maximum!r}")
+                elif instance > maximum:
+                    errors.append(f"[{path}] Schema maximum violation: {instance} > {maximum}")
+        elif isinstance(instance, dict):
+            if "required" in schema:
+                required = schema["required"]
+                if not isinstance(required, list) or not all(isinstance(k, str) for k in required):
+                    errors.append(
+                        f"[{path}] Invalid schema required definition (expected string array)"
+                    )
+                else:
+                    for req_key in required:
+                        if req_key not in instance:
+                            errors.append(f"[{path}] Missing required schema property: '{req_key}'")
+            properties = schema.get("properties")
+            if isinstance(properties, dict):
+                children = [
+                    (instance[key], prop_schema, f"{path}.{key}")
+                    for key, prop_schema in properties.items()
+                    if key in instance
+                ]
+                stack.extend(reversed(children))
+        elif isinstance(instance, list):
+            item_schema = schema.get("items")
+            if isinstance(item_schema, dict):
+                stack.extend(
+                    (item, item_schema, f"{path}[{idx}]")
+                    for idx, item in reversed(list(enumerate(instance)))
+                )
 
 
 def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
@@ -199,7 +290,11 @@ def validate_against_schema(instance, schema, root_schema=None, path="ROOT"):
 
 
 def _validate_file_path(path, label):
-    if not isinstance(path, (str, os.PathLike)) or not str(path).strip():
+    if not isinstance(path, (str, os.PathLike)):
+        _safe_print(f"ERROR: Invalid {label}: must be a non-empty file path.", stream=sys.stderr)
+        return False
+    text_path = os.fspath(path)
+    if not isinstance(text_path, str) or not text_path.strip() or "\x00" in text_path:
         _safe_print(f"ERROR: Invalid {label}: must be a non-empty file path.", stream=sys.stderr)
         return False
     return True
@@ -215,7 +310,7 @@ def _load_json_file(path, label):
     try:
         with open(path, "r", encoding="utf-8-sig") as f:
             payload = json.load(f, parse_constant=_reject_json_constant)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         _safe_print(f"ERROR: Failed to load {label} '{path}': {exc}", stream=sys.stderr)
         return None
     if not isinstance(payload, dict):
@@ -249,7 +344,7 @@ def _load_source_text(source_chart_path):
                 return None
             raw_bytes = head + f.read()
         source_text = raw_bytes.decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         _safe_print(
             f"ERROR: Failed to read UTF-8 source chart text '{source_chart_path}': {exc}",
             stream=sys.stderr,
@@ -258,6 +353,59 @@ def _load_source_text(source_chart_path):
     if "\r" in source_text:
         source_text = source_text.replace("\r\n", "\n").replace("\r", "\n")
     return source_text
+
+
+def _year_matches(year_str, expected_year):
+    val = int(year_str)
+    return val == expected_year if len(year_str) == 4 else val == (expected_year % 100)
+
+
+def _verbatim_dob_matches_date(verbatim_dob, expected):
+    """Return True iff verbatim_dob represents expected calendar date (locale-independent)."""
+    cleaned = " ".join(verbatim_dob.strip().split())
+
+    match = _DOB_YMD_RE.fullmatch(cleaned)
+    if match:
+        y, m, d = (int(g) for g in match.groups())
+        return (y, m, d) == (expected.year, expected.month, expected.day)
+
+    match = _DOB_DMY_OR_MDY_RE.fullmatch(cleaned)
+    if match:
+        a_str, b_str, y_str = match.groups()
+        a, b = int(a_str), int(b_str)
+        return _year_matches(y_str, expected.year) and (
+            (a, b) == (expected.month, expected.day)
+            or (a, b) == (expected.day, expected.month)
+        )
+
+    match = _DOB_COMPACT_RE.fullmatch(cleaned)
+    if match:
+        digits = match.group(1)
+        return digits in (
+            f"{expected.year:04d}{expected.month:02d}{expected.day:02d}",
+            f"{expected.month:02d}{expected.day:02d}{expected.year:04d}",
+            f"{expected.day:02d}{expected.month:02d}{expected.year:04d}",
+        )
+
+    for regex, order in (
+        (_DOB_MONTH_FIRST_RE, ("m", "d", "y")),
+        (_DOB_DAY_FIRST_RE, ("d", "m", "y")),
+        (_DOB_YEAR_FIRST_MONTH_RE, ("y", "m", "d")),
+    ):
+        match = regex.fullmatch(cleaned)
+        if not match:
+            continue
+        parts = dict(zip(order, match.groups()))
+        month = _MONTH_NAMES.get(parts["m"].lower())
+        if month is None:
+            return False
+        return (
+            month == expected.month
+            and int(parts["d"]) == expected.day
+            and _year_matches(parts["y"], expected.year)
+        )
+
+    return False
 
 
 def _check_patient_isolation(extraction, source):
@@ -280,17 +428,24 @@ def _check_patient_isolation(extraction, source):
         errors.append(f"Invalid patient_profile.date_of_birth: {dob!r} {_ISO_DATE_HINT}")
         return errors
 
-    verbatim_dob = profile.get("verbatim_dob")
-    if isinstance(verbatim_dob, str) and verbatim_dob.strip():
-        if not source.contains(verbatim_dob):
+    parsed = date.fromisoformat(dob)
+    if "verbatim_dob" in profile:
+        verbatim_dob = profile["verbatim_dob"]
+        if not isinstance(verbatim_dob, str) or not verbatim_dob.strip():
+            errors.append("Missing or whitespace-only patient_profile.verbatim_dob")
+        elif not _verbatim_dob_matches_date(verbatim_dob, parsed):
+            errors.append(
+                f"Context Isolation Violation: patient_profile.verbatim_dob '{verbatim_dob}' "
+                f"does not match patient_profile.date_of_birth '{dob}'"
+            )
+        elif not source.contains(verbatim_dob):
             errors.append(
                 f"Context Isolation Violation: patient_profile.verbatim_dob '{verbatim_dob}' "
                 "not found in source document"
             )
     else:
-        parsed = date.fromisoformat(dob)
         us_dob = f"{parsed.month:02d}/{parsed.day:02d}/{parsed.year:04d}"
-        if dob not in source.raw and us_dob not in source.raw:
+        if not source.contains(dob) and not source.contains(us_dob):
             errors.append(
                 f"Context Isolation Violation: patient_profile.date_of_birth '{dob}' "
                 "not found in source document"
@@ -354,7 +509,9 @@ def _check_care_gaps(extraction):
         return errors
 
     status_counts = Counter(
-        measure.get("status") for measure in measures if isinstance(measure, dict)
+        measure.get("status")
+        for measure in measures
+        if isinstance(measure, dict) and isinstance(measure.get("status"), str)
     )
     if counts["total_measures_evaluated"] != len(measures):
         errors.append(
@@ -375,6 +532,7 @@ def _validate_provenance_entry(prov, context_name, source, errors, verbatim_chec
         errors.append(
             f"[{context_name}] provenance must be a JSON object, got {type(prov).__name__}"
         )
+        verbatim_checks.append((context_name, False, "<invalid provenance>"))
         return
 
     for req_text_key in _PROVENANCE_TEXT_FIELDS:
@@ -393,6 +551,7 @@ def _validate_provenance_entry(prov, context_name, source, errors, verbatim_chec
     verbatim_text = prov.get("verbatim_text")
     if not isinstance(verbatim_text, str) or not verbatim_text.strip():
         errors.append(f"[{context_name}] Missing or whitespace-only verbatim_text in provenance")
+        verbatim_checks.append((context_name, False, "<missing/empty>"))
         return
 
     snippet = verbatim_text[:_SNIPPET_MAX_LEN]
@@ -409,28 +568,35 @@ def _validate_provenance_entry(prov, context_name, source, errors, verbatim_chec
         verbatim_checks.append((context_name, False, snippet))
 
 
-def _walk_provenances_and_dates(obj, context_name, source, errors, verbatim_checks):
-    if isinstance(obj, dict):
-        for date_key in _DATE_FIELDS:
-            if date_key in obj and not is_valid_iso_date(obj[date_key]):
-                errors.append(
-                    f"[{context_name}.{date_key}] Invalid ISO date: {obj[date_key]!r} "
-                    f"{_ISO_DATE_HINT}"
+def _walk_provenances_and_dates(root_obj, root_context, source, errors, verbatim_checks):
+    stack = [(root_obj, root_context)]
+    while stack:
+        obj, context_name = stack.pop()
+        if isinstance(obj, dict):
+            for date_key in _DATE_FIELDS:
+                if date_key in obj and not is_valid_iso_date(obj[date_key]):
+                    errors.append(
+                        f"[{context_name}.{date_key}] Invalid ISO date: {obj[date_key]!r} "
+                        f"{_ISO_DATE_HINT}"
+                    )
+
+            if "provenance" in obj:
+                _validate_provenance_entry(
+                    obj["provenance"], context_name, source, errors, verbatim_checks
                 )
 
-        if "provenance" in obj:
-            _validate_provenance_entry(
-                obj["provenance"], context_name, source, errors, verbatim_checks
+            # Provenance was validated above; walking it would double-report its date_of_service.
+            children = [
+                (val, f"{context_name}.{key}")
+                for key, val in obj.items()
+                if key != "provenance"
+            ]
+            stack.extend(reversed(children))
+        elif isinstance(obj, list):
+            stack.extend(
+                (item, f"{context_name}[{idx}]")
+                for idx, item in reversed(list(enumerate(obj)))
             )
-
-        for key, val in obj.items():
-            # Provenance was validated above; recursing would double-report its date_of_service.
-            if key == "provenance":
-                continue
-            _walk_provenances_and_dates(val, f"{context_name}.{key}", source, errors, verbatim_checks)
-    elif isinstance(obj, list):
-        for idx, item in enumerate(obj):
-            _walk_provenances_and_dates(item, f"{context_name}[{idx}]", source, errors, verbatim_checks)
 
 
 def _print_audit_report(verbatim_checks, errors):
