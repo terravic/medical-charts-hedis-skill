@@ -671,9 +671,210 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
 
         # Valid alternate DOB formats match expected date (locale-independent).
         expected = date(1954, 11, 14)
-        for valid_fmt in ("11/14/1954", "1954-11-14", "14/11/1954", "Nov 14, 1954", "14-Nov-1954"):
-            self.assertTrue(validator._verbatim_dob_matches_date(valid_fmt, expected))
+        for valid_fmt in (
+            "11/14/1954",
+            "1954-11-14",
+            "14/11/1954",
+            "Nov 14, 1954",
+            "Nov. 14, 1954",
+            "Nov 14 1954",
+            "Nov-14-1954",
+            "14-Nov-1954",
+            "14 Nov 1954",
+            "1954-Nov-14",
+            "1954 Nov 14",
+        ):
+            self.assertTrue(
+                validator._verbatim_dob_matches_date(valid_fmt, expected),
+                f"Expected valid DOB format to match: {valid_fmt!r}",
+            )
         self.assertFalse(validator._verbatim_dob_matches_date("03/30/2026", expected))
+
+        # Month-year strings, date ranges, and unseparated tokens must not bypass DOB matching.
+        for bad_verbatim, target_date in (
+            ("Mar 2024", date(1924, 3, 20)),
+            ("Sep 2025", date(1925, 9, 20)),
+            ("Mar 2026", date(1926, 3, 20)),
+            ("May 1954", date(1954, 5, 19)),
+            ("may 150", date(1950, 5, 1)),
+            ("May1454", date(1954, 5, 14)),
+            ("14May54", date(1954, 5, 14)),
+            ("1954May14", date(1954, 5, 14)),
+            ("Mar 10-15", date(1915, 3, 10)),
+            ("Nov 14 - 16", date(1916, 11, 14)),
+            ("14 Nov-16", date(1916, 11, 14)),
+            ("1954 Nov-14", date(1954, 11, 14)),
+        ):
+            with self.subTest(bad_verbatim=bad_verbatim):
+                self.assertFalse(validator._verbatim_dob_matches_date(bad_verbatim, target_date))
+
+        # Month-year text present in chart_1 ("Mar 2024") must not pass patient isolation as a DOB.
+        def spoof_month_year_dob(doc):
+            doc["patient_profile"]["date_of_birth"] = "1924-03-20"
+            doc["patient_profile"]["verbatim_dob"] = "Mar 2024"
+
+        self.assertFalse(self._validate_chart1_mutation(spoof_month_year_dob))
+
+        # Truncated numeric DOB slices of chart_1 dates ("11/14/1954", "03/30/2026") must fail.
+        for forged_iso, sliced_dob in (
+            ("1919-11-14", "11/14/19"),
+            ("1954-01-14", "1/14/1954"),
+            ("1919-01-14", "1/14/19"),
+            ("1920-03-30", "03/30/20"),
+        ):
+            with self.subTest(sliced_numeric_dob=sliced_dob):
+                def spoof_sliced_dob(doc, iso=forged_iso, vdob=sliced_dob):
+                    doc["patient_profile"]["date_of_birth"] = iso
+                    doc["patient_profile"]["verbatim_dob"] = vdob
+
+                self.assertFalse(self._validate_chart1_mutation(spoof_sliced_dob))
+
+        # Named-month and fallback DOB token boundaries reject partial slices while allowing punctuation.
+        for chart_snippet, dob_iso, v_dob, expect_valid in (
+            ("VANCE, ELEANOR V. DOB: Nov 14, 1954", "1919-11-14", "Nov 14, 19", False),
+            ("VANCE, ELEANOR V. DOB: Nov 14, 1954", "1954-11-14", "Nov 14, 1954", True),
+            ("VANCE, ELEANOR V. (14-Nov-1954).", "1954-11-04", "4-Nov-1954", False),
+            ("VANCE, ELEANOR V. (14-Nov-1954).", "1919-11-04", "4-Nov-19", False),
+            ("VANCE, ELEANOR V. (14-Nov-1954).", "1954-11-14", "14-Nov-1954", True),
+            ("VANCE, ELEANOR V. DOB:1954-Nov-14", "1954-11-01", "1954-Nov-1", False),
+            ("VANCE, ELEANOR V. DOB:1954-Nov-14", "1954-11-14", "1954-Nov-14", True),
+            ("VANCE, ELEANOR V. Provider: Omar 14, 1954", "1954-03-14", "mar 14, 1954", False),
+            ("VANCE, ELEANOR V. Ref 91954-11-140", "1954-11-14", None, False),
+            ("VANCE, ELEANOR V. DOB:11/14/1954", "1954-11-14", None, True),
+        ):
+            with self.subTest(chart_snippet=chart_snippet, v_dob=v_dob):
+                profile = {"verbatim_name": "VANCE, ELEANOR V.", "date_of_birth": dob_iso}
+                if v_dob is not None:
+                    profile["verbatim_dob"] = v_dob
+                errors = validator._check_patient_isolation(
+                    {"patient_profile": profile}, validator._SourceText(chart_snippet)
+                )
+                if expect_valid:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertTrue(errors)
+
+    def test_huge_json_integers_do_not_overflow_and_bounds_fail_closed(self):
+        huge_int = 10**310
+
+        # Bounded numeric/integer fields fail closed cleanly instead of raising OverflowError.
+        for label, mutator in (
+            (
+                "provenance_accuracy_pct_over_max",
+                lambda d: d["extraction_metadata"].__setitem__(
+                    "provenance_accuracy_pct", huge_int
+                ),
+            ),
+            (
+                "provenance_accuracy_pct_under_min",
+                lambda d: d["extraction_metadata"].__setitem__(
+                    "provenance_accuracy_pct", -huge_int
+                ),
+            ),
+            (
+                "total_measures_evaluated_negative",
+                lambda d: d["care_gaps_summary"].__setitem__(
+                    "total_measures_evaluated", -huge_int
+                ),
+            ),
+            (
+                "total_measures_evaluated_huge",
+                lambda d: d["care_gaps_summary"].__setitem__(
+                    "total_measures_evaluated", huge_int
+                ),
+            ),
+        ):
+            with self.subTest(field=label):
+                self.assertFalse(self._validate_chart1_mutation(mutator))
+
+        # Unbounded integer/number fields accept finite JSON integers >= 10**309 without OverflowError.
+        for label, mutator in (
+            (
+                "total_pages_huge",
+                lambda d: d["document_metadata"].__setitem__("total_pages", huge_int),
+            ),
+            (
+                "lab_result_value_huge",
+                lambda d: d["laboratory_results"][0].__setitem__("result_value", huge_int),
+            ),
+        ):
+            with self.subTest(unbounded_field=label):
+                self.assertTrue(self._validate_chart1_mutation(mutator))
+
+        # Custom schemas with >10^309 integer bounds and float bounds must not raise OverflowError.
+        huge_bound_schema = {"type": "number", "minimum": -huge_int, "maximum": huge_int}
+        self.assertEqual(validator.validate_against_schema(42, huge_bound_schema), [])
+        self.assertEqual(validator.validate_against_schema(huge_int, huge_bound_schema), [])
+        self.assertTrue(validator.validate_against_schema(huge_int + 1, huge_bound_schema))
+
+        float_bound_schema = {"type": "number", "minimum": 0.0, "maximum": 100.0}
+        self.assertTrue(validator.validate_against_schema(huge_int, float_bound_schema))
+        self.assertTrue(validator.validate_against_schema(-huge_int, float_bound_schema))
+
+    def test_audit_output_and_errors_sanitize_terminal_and_log_injection(self):
+        mutated = copy.deepcopy(self.chart1_data)
+        mutated["patient_profile"]["verbatim_name"] = "VANCE\x1b[31m\r\n[OK] FORGED\u202e"
+        mutated["extra\x1b[32m\n  [PASS] ROOT: \"FAKE\""] = {
+            "provenance": {
+                "source_file": "chart_1_eleanor_vance.txt",
+                "section_or_page": "Page 1",
+                "verbatim_text": "BAD\x1b[31m\x9b2J\r\n  [PASS] FORGED\u2028\u2029\u202e — quote",
+                "date_of_service": "2026-03-30",
+            }
+        }
+        path = self._write_temp_json(mutated)
+        result = self._run_cli(
+            path, self.chart1_txt, env=_clean_subprocess_env(PYTHONIOENCODING="utf-8")
+        )
+        self.assertEqual(result.returncode, 1)
+
+        for forbidden in ("\x1b", "\x9b", "\r", "\u2028", "\u2029", "\u202e"):
+            self.assertNotIn(forbidden, result.stdout)
+            self.assertNotIn(forbidden, result.stderr)
+
+        for line in result.stdout.splitlines():
+            self.assertFalse(
+                line.lstrip().startswith("[PASS] FORGED"),
+                f"Forged PASS line appeared in audit output: {line!r}",
+            )
+            self.assertFalse(
+                line.lstrip().startswith('[PASS] ROOT: "FAKE"'),
+                f"Forged key PASS line appeared in audit output: {line!r}",
+            )
+            self.assertFalse(
+                line.lstrip().startswith("[OK] FORGED"),
+                f"Forged OK line appeared in audit output: {line!r}",
+            )
+
+        # Escaped control tokens and printable Unicode em-dash are preserved in single-line output.
+        self.assertIn("\\x1b[31m", result.stdout)
+        self.assertIn("\\u202e", result.stdout)
+        self.assertIn("— quote", result.stdout)
+
+        # Missing file path errors on stderr also sanitize control characters onto a single line.
+        bad_path_result = self._run_cli(
+            self._tmpdir / "missing\x1b[31m\nFORGED.json", self.chart1_txt
+        )
+        self.assertEqual(bad_path_result.returncode, 1)
+        for forbidden in ("\x1b", "\r"):
+            self.assertNotIn(forbidden, bad_path_result.stderr)
+        stderr_lines = bad_path_result.stderr.splitlines()
+        self.assertEqual(len(stderr_lines), 1, msg=bad_path_result.stderr)
+        self.assertIn("missing\\x1b[31m\\nFORGED.json':", stderr_lines[0])
+
+        # Schema error paths also sanitize control sequences in $ref and required keys.
+        schema_errors = validator.validate_against_schema(
+            {"bad": 1},
+            {
+                "type": "object",
+                "required": ["key\x1b[31m\nforged"],
+                "properties": {"bad": {"$ref": "#/defs/miss\x1b[31m\u202e"}},
+            },
+        )
+        self.assertEqual(len(schema_errors), 2, msg=schema_errors)
+        for err in schema_errors:
+            for forbidden in ("\x1b", "\n", "\u202e"):
+                self.assertNotIn(forbidden, err)
 
     def test_schema_date_pattern_parity_for_optional_date_fields(self):
         mutations = (
@@ -695,7 +896,9 @@ class TestValidateExtractionCLIAndAdversarial(unittest.TestCase):
         mutated = copy.deepcopy(self.chart1_data)
         mutated["vital_signs"][0]["provenance"]["verbatim_text"] = "   "
         path = self._write_temp_json(mutated)
-        result = self._run_cli(path, self.chart1_txt)
+        result = self._run_cli(
+            path, self.chart1_txt, env=_clean_subprocess_env(PYTHONIOENCODING="utf-8")
+        )
         self.assertEqual(result.returncode, 1)
         self.assertIn("Total Verbatim Quotes Checked: 24", result.stdout)
         self.assertNotIn("Provenance Accuracy:          100.0%", result.stdout)
